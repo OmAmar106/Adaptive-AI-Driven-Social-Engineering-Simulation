@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
 import { 
   Upload, 
-  Plus, 
   Trash2, 
   CreditCard, 
-  FileText, 
-  CheckCircle2, 
-  ShieldAlert, 
-  Users, 
   ArrowLeft,
-  Mail,
-  Phone
+  CheckCircle2,
+  FileSpreadsheet,
+  Plus
 } from 'lucide-react';
 
 interface EmployeeRow {
@@ -33,7 +29,7 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
   onBack,
   onProceedToPayment,
 }) => {
-  const [description, setDescription] = useState('Q4 Multi-Vector Phishing & AI Vishing Resilience Test');
+  const [description, setDescription] = useState('Q4 Multi-Vector Phishing & AI Vishing Resilience Audit');
   const [employees, setEmployees] = useState<EmployeeRow[]>([
     { name: 'Sarah Jenkins', email: 'sarah.jenkins@novatech-corp.com', phone: '+1 (555) 234-8901', department: 'Finance' },
     { name: 'Marcus Vance', email: 'marcus.vance@novatech-corp.com', phone: '+1 (555) 345-6712', department: 'Engineering' },
@@ -70,14 +66,13 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
 
   const handleSimulateCSVUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setFileUploadedMsg(`Successfully uploaded "${e.target.files[0].name}" with 18 employees!`);
-      // Add extra mock employees
+      setFileUploadedMsg(`Roster ingested from "${e.target.files[0].name}" (+2 employees appended).`);
       setEmployees(prev => [
         ...prev,
         { name: 'Jordan Brooks', email: 'jordan.brooks@novatech-corp.com', phone: '+1 (555) 789-0123', department: 'Sales' },
         { name: 'Chloe Zhang', email: 'chloe.zhang@novatech-corp.com', phone: '+1 (555) 890-1234', department: 'Support' }
       ]);
-      setTimeout(() => setFileUploadedMsg(''), 4000);
+      setTimeout(() => setFileUploadedMsg(''), 4500);
     }
   };
 
@@ -87,7 +82,7 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
   const handlePayClick = (e: React.FormEvent) => {
     e.preventDefault();
     if (employees.length === 0) {
-      alert('Please provide at least one employee email and phone number.');
+      alert('Please provide at least one target employee email and phone number.');
       return;
     }
     onProceedToPayment({
@@ -98,58 +93,60 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 py-4">
+    <div className="max-w-4xl mx-auto space-y-6 py-2">
       
-      {/* Back button & Header */}
-      <div className="flex items-center gap-3">
+      {/* Editorial Breadcrumb / Header */}
+      <div className="flex items-center gap-3 border-b border-[#ded9cc] dark:border-white/[0.08] pb-4">
         <button
           onClick={onBack}
-          className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+          className="p-1.5 rounded-sm bg-[#ffffff] dark:bg-[#1a1c22] hover:bg-[#edebe4] dark:hover:bg-[#23262f] border border-[#ded9cc] dark:border-white/[0.1] text-[#4b4e57] dark:text-[#a5abb8] active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer"
+          title="Back to Console"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-            New Assessment Request
+          <div className="font-mono text-[10px] tracking-wider uppercase text-[#737067] dark:text-[#888d9c]">
+            Assessment Commission // Wireframe Flow Step 02
+          </div>
+          <h2 className="text-xl font-bold tracking-tight text-[#18191c] dark:text-[#edebe6]">
+            Commission a New Security Simulation
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Configure assessment parameters and upload target employee data.
-          </p>
         </div>
       </div>
 
       <form onSubmit={handlePayClick} className="space-y-6">
         
-        {/* Test Description */}
-        <div className="cyber-card p-6 rounded-3xl space-y-3">
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-            Assessment Title & Directives
+        {/* Assessment Description */}
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-2 border">
+          <label className="block text-[11px] font-mono uppercase tracking-wider text-[#737067] dark:text-[#888d9c] font-semibold">
+            Assessment Title & Operational Scope
           </label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
-            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
+            className="w-full bg-[#fbfbf9] dark:bg-[#121317] border border-[#ded9cc] dark:border-white/[0.1] rounded-sm px-3.5 py-2.5 text-xs font-medium text-[#18191c] dark:text-[#edebe6] focus:border-petrol-600 focus:outline-none transition-colors"
             placeholder="e.g. Q4 Executive Whaling & Urgent Wire Fraud Simulation"
           />
         </div>
 
-        {/* Upload Employee Data (Email & No.) matching Image 2 */}
-        <div className="cyber-card p-6 rounded-3xl space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
+        {/* Upload Employee Data matching Wireframe */}
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-5 border">
+          
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#ded9cc] dark:border-white/[0.08]">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Upload Employee Data (Email & Phone Number)
+              <h3 className="text-sm font-bold text-[#18191c] dark:text-[#edebe6]">
+                Target Cohort Roster (Email & Phone Numbers)
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                CSV or Excel format: Name, Email, Phone, Department
+              <p className="text-xs text-[#636773] dark:text-[#8f94a3] mt-0.5">
+                Ingest staff records via CSV/XLSX or manually stage entries below.
               </p>
             </div>
 
-            <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-md shadow-cyan-600/20 cursor-pointer transition-all">
-              <Upload className="w-3.5 h-3.5" />
-              <span>Browse CSV / Excel</span>
+            <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-sm bg-[#ffffff] dark:bg-[#1f2229] hover:bg-[#edebe4] dark:hover:bg-[#282b35] text-[#18191c] dark:text-[#edebe6] border border-[#ded9cc] dark:border-white/[0.14] text-xs font-semibold cursor-pointer active:scale-[0.98] transition-all duration-200 ease-out shadow-micro">
+              <Upload className="w-3.5 h-3.5 text-petrol-600 dark:text-petrol-400" />
+              <span>Import CSV / Excel</span>
               <input
                 type="file"
                 accept=".csv,.xlsx,.txt"
@@ -160,77 +157,77 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
           </div>
 
           {fileUploadedMsg && (
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div className="p-3 rounded-sm bg-sage-50 dark:bg-sage-950/40 border border-sage-300 dark:border-sage-800 text-sage-800 dark:text-sage-300 text-xs flex items-center gap-2 font-mono">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-sage-600" />
               <span>{fileUploadedMsg}</span>
             </div>
           )}
 
-          {/* Quick Manual Add Strip */}
+          {/* Quick Manual Entry Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
             <input
               type="text"
               placeholder="Full Name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="sm:col-span-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+              className="sm:col-span-3 bg-[#fbfbf9] dark:bg-[#121317] border border-[#ded9cc] dark:border-white/[0.1] rounded-sm px-3 py-2 text-[#18191c] dark:text-[#edebe6]"
             />
             <input
               type="email"
               placeholder="Email (required)"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              className="sm:col-span-4 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+              className="sm:col-span-4 bg-[#fbfbf9] dark:bg-[#121317] border border-[#ded9cc] dark:border-white/[0.1] rounded-sm px-3 py-2 text-[#18191c] dark:text-[#edebe6]"
             />
             <input
               type="text"
-              placeholder="Phone No."
+              placeholder="Phone (+1...)"
               value={newPhone}
               onChange={(e) => setNewPhone(e.target.value)}
-              className="sm:col-span-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 text-slate-900 dark:text-white"
+              className="sm:col-span-3 bg-[#fbfbf9] dark:bg-[#121317] border border-[#ded9cc] dark:border-white/[0.1] rounded-sm px-3 py-2 text-[#18191c] dark:text-[#edebe6]"
             />
             <button
               type="button"
               onClick={handleAddRow}
-              className="sm:col-span-2 px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl font-bold transition-colors"
+              className="sm:col-span-2 px-3 py-2 bg-[#ffffff] dark:bg-[#20232b] hover:bg-[#edebe4] dark:hover:bg-[#292c36] text-[#18191c] dark:text-[#edebe6] border border-[#ded9cc] dark:border-white/[0.1] rounded-sm font-semibold text-xs active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer"
             >
-              + Add
+              + Stage Row
             </button>
           </div>
 
-          {/* Employee Target Table */}
-          <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
+          {/* Target Ledger Table */}
+          <div className="overflow-x-auto border border-[#ded9cc] dark:border-white/[0.08] rounded-sm">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-slate-500 uppercase tracking-wider font-semibold">
+              <thead className="bg-[#edebe4]/60 dark:bg-[#121317] border-b border-[#ded9cc] dark:border-white/[0.08] text-[#78756c] dark:text-[#7f8493] uppercase font-mono text-[10px] tracking-wider">
                 <tr>
-                  <th className="py-2.5 px-3">Name</th>
-                  <th className="py-2.5 px-3">Email Address</th>
-                  <th className="py-2.5 px-3">Phone Number</th>
-                  <th className="py-2.5 px-3">Department</th>
-                  <th className="py-2.5 px-3 text-right">Action</th>
+                  <th className="py-2 px-3">Subject Name</th>
+                  <th className="py-2 px-3">Corporate Email</th>
+                  <th className="py-2 px-3">Phone Line</th>
+                  <th className="py-2 px-3">Department</th>
+                  <th className="py-2 px-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/80">
+              <tbody className="divide-y divide-[#ded9cc]/60 dark:divide-white/[0.04]">
                 {employees.map((emp, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
-                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">
+                  <tr key={idx} className="hover:bg-[#edebe4]/30 dark:hover:bg-white/[0.02] transition-colors">
+                    <td className="py-2.5 px-3 font-medium text-[#18191c] dark:text-[#edebe6]">
                       {emp.name}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-cyan-600 dark:text-cyan-400">
+                    <td className="py-2.5 px-3 font-mono text-petrol-700 dark:text-petrol-400">
                       {emp.email}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-slate-300">
+                    <td className="py-2.5 px-3 font-mono text-[#5f636f] dark:text-[#9ea3b1]">
                       {emp.phone}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400">
+                    <td className="py-2.5 px-3 text-[#5f636f] dark:text-[#9ea3b1]">
                       {emp.department}
                     </td>
                     <td className="py-2.5 px-3 text-right">
                       <button
                         type="button"
                         onClick={() => handleRemoveRow(idx)}
-                        className="text-rose-500 hover:text-rose-600 p-1"
-                        title="Remove"
+                        className="text-[#8f94a3] hover:text-crimson-600 dark:hover:text-crimson-400 p-1 active:scale-[0.98] transition-all"
+                        title="Remove Target"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -241,22 +238,24 @@ export const NewRequestFlow: React.FC<NewRequestFlowProps> = ({
             </table>
           </div>
 
-          {/* Total Calculation & Big Green [ PAY ] Button from Image 2 */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800">
-            <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Assessment Target Scope:</span>
-              <div className="text-base font-bold text-slate-900 dark:text-white">
-                {employees.length} Employees × ₹{amountPerEmployee} = <span className="text-emerald-600 dark:text-emerald-400 font-mono">₹{totalAmount.toLocaleString()}</span>
+          {/* Pricing Ledger & Pay with Razorpay CTA */}
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#ded9cc] dark:border-white/[0.08]">
+            <div className="space-y-0.5">
+              <span className="text-[11px] font-mono uppercase text-[#737067] dark:text-[#888d9c] block">
+                Total Assessment Scope
+              </span>
+              <div className="text-sm font-bold text-[#18191c] dark:text-[#edebe6] font-mono">
+                {employees.length} Targets × ₹{amountPerEmployee} = <span className="text-petrol-700 dark:text-petrol-400">₹{totalAmount.toLocaleString()} INR</span>
               </div>
             </div>
 
-            {/* Green Pay Button directly matching the wireframe */}
+            {/* Tactile Pay Button matching Wireframe */}
             <button
               type="submit"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-xl shadow-emerald-600/30 transition-all hover:scale-105 flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-sm bg-petrol-700 dark:bg-petrol-600 hover:bg-petrol-800 dark:hover:bg-petrol-500 text-white font-bold text-xs shadow-micro border border-petrol-800 dark:border-petrol-400 active:scale-[0.98] transition-all duration-200 ease-out flex items-center justify-center gap-2 cursor-pointer"
             >
-              <CreditCard className="w-4 h-4" />
-              <span>Pay with Razorpay</span>
+              <CreditCard className="w-3.5 h-3.5" />
+              <span>Proceed to Razorpay Settlement</span>
             </button>
           </div>
         </div>

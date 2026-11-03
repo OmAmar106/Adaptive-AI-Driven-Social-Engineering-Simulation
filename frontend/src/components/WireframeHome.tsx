@@ -3,14 +3,13 @@ import {
   FileText, 
   PlusCircle, 
   ShieldCheck, 
-  ArrowRight, 
+  ArrowUpRight, 
+  Terminal, 
   ShieldAlert, 
-  Users, 
-  Activity, 
-  CheckCircle2, 
-  Clock,
-  Sparkles,
-  Zap
+  Zap,
+  Activity,
+  Layers,
+  ChevronRight
 } from 'lucide-react';
 
 interface WireframeHomeProps {
@@ -23,133 +22,211 @@ export const WireframeHome: React.FC<WireframeHomeProps> = ({
   pastRequestsCount,
 }) => {
   return (
-    <div className="space-y-8 py-4">
+    <div className="space-y-10 py-2">
       
-      {/* Hero Section matching Image 2: "Social Engineering Simulation for your Company" */}
-      <div className="text-center max-w-3xl mx-auto space-y-4 pt-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
-          <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-          <span>Automated Behavioral Assessment Engine</span>
+      {/* Editorial Asymmetric Header Masthead */}
+      <div className="border-b border-[#ded9cc] dark:border-white/[0.08] pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase text-[#737067] dark:text-[#888d9c]">
+              <span className="w-2 h-0.5 bg-petrol-600 dark:bg-petrol-400 inline-block" />
+              <span>Directive SEC-OPS-2026 // Simulation Framework</span>
+            </div>
+
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#18191c] dark:text-[#edebe6] leading-tight">
+              Adaptive Social Engineering Simulation & Defense
+            </h1>
+
+            <p className="text-sm text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed pt-1">
+              Autonomous cognitive attack simulations designed to measure employee susceptibility across urgent wire transfers, executive impersonation, and conversational voice vishing.
+            </p>
+          </div>
+
+          {/* System Telemetry Metadata */}
+          <div className="hidden lg:flex flex-col items-end gap-1 font-mono text-[11px] text-[#78756c] dark:text-[#7f8493] border-l border-[#ded9cc] dark:border-white/[0.08] pl-5">
+            <div>ENGINE: <span className="text-[#18191c] dark:text-[#edebe6] font-semibold">ADAPTIVE-LLM-V4</span></div>
+            <div>STATUS: <span className="text-sage-700 dark:text-sage-400 font-semibold">STANDBY / ARMED</span></div>
+            <div>GATEWAY: <span className="text-[#18191c] dark:text-[#edebe6] font-semibold">RAZORPAY 256-BIT</span></div>
+          </div>
         </div>
-
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-          Social Engineering Simulation <br className="hidden sm:inline" />
-          <span className="bg-gradient-to-r from-cyan-600 via-sky-500 to-indigo-600 dark:from-cyan-400 dark:via-sky-300 dark:to-indigo-300 bg-clip-text text-transparent">
-            for your Company
-          </span>
-        </h1>
-
-        <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
-          Test and train your workforce against adaptive spear-phishing emails and AI voice vishing calls. Measure vulnerability, identify weak areas, and verify measurable resilience.
-        </p>
       </div>
 
-      {/* The 3 Core Actions from the Hand-drawn Wireframe (Image 2) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto pt-2">
+      {/* Break Robotic Symmetry: Asymmetric 12-Column Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         
-        {/* Card 1: View past requests */}
-        <div
-          onClick={() => onNavigate('past-requests')}
-          className="cyber-card p-6 sm:p-7 rounded-3xl cursor-pointer group flex flex-col justify-between border-2 hover:border-cyan-500/60 transition-all duration-300 hover:scale-[1.02] shadow-lg relative overflow-hidden"
+        {/* Featured Left Card (7 Cols): Primary Core Action - Request a New Test */}
+        <div 
+          onClick={() => onNavigate('new-request')}
+          className="lg:col-span-7 cyber-card p-6 sm:p-7 rounded-md cursor-pointer group flex flex-col justify-between border active:scale-[0.98] transition-all duration-200 ease-out relative overflow-hidden"
         >
-          <div className="space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-500/30 shadow-sm group-hover:scale-110 transition-transform">
-              <FileText className="w-6 h-6" />
+          <div className="space-y-5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] tracking-wider text-petrol-700 dark:text-petrol-400 font-bold uppercase bg-petrol-50 dark:bg-petrol-900/30 px-2 py-0.5 border border-petrol-200 dark:border-petrol-800 rounded-sm">
+                Primary Operational Vector
+              </span>
+              <span className="text-xs font-mono text-[#78756c] dark:text-[#7a7f8d]">
+                Step 01 / Ingestion
+              </span>
             </div>
 
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#18191c] dark:text-[#edebe6] group-hover:text-petrol-700 dark:group-hover:text-petrol-400 transition-colors">
+                Request a New Security Assessment
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5f636f] dark:text-[#9ea3b1] mt-2 leading-relaxed">
+                Ingest your employee roster with corporate emails and phone numbers. Configure targeted attack parameters across adaptive spear-phishing and conversational voice vishing drills, secured via Razorpay authorization.
+              </p>
+            </div>
+
+            {/* Scope Feature Ledger */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="p-3 bg-[#edebe4]/60 dark:bg-[#1a1c22] border border-[#ded9cc] dark:border-white/[0.06] rounded-sm">
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">Attack Vectors</span>
+                <span className="text-xs font-semibold text-[#18191c] dark:text-[#edebe6] mt-0.5 block">Email Phish + AI Vishing</span>
+              </div>
+              <div className="p-3 bg-[#edebe4]/60 dark:bg-[#1a1c22] border border-[#ded9cc] dark:border-white/[0.06] rounded-sm">
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">Authorization</span>
+                <span className="text-xs font-semibold text-[#18191c] dark:text-[#edebe6] mt-0.5 block">Instant Razorpay Settlement</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-6 mt-6 border-t border-[#ded9cc] dark:border-white/[0.08] flex items-center justify-between">
+            <span className="text-xs font-bold text-[#18191c] dark:text-[#edebe6] group-hover:text-petrol-600 dark:group-hover:text-petrol-400 transition-colors flex items-center gap-1.5">
+              <span>Initialize Cohort Assessment</span>
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </span>
+            <span className="text-xs font-mono text-petrol-700 dark:text-petrol-400 font-semibold">
+              ₹499 / Seat
+            </span>
+          </div>
+        </div>
+
+        {/* Right Stacked Column (5 Cols): Secondary Actions */}
+        <div className="lg:col-span-5 flex flex-col gap-5 justify-between">
+          
+          {/* Card 2: View Past Requests */}
+          <div 
+            onClick={() => onNavigate('past-requests')}
+            className="cyber-card p-5 sm:p-6 rounded-md cursor-pointer group flex flex-col justify-between border active:scale-[0.98] transition-all duration-200 ease-out flex-1"
+          >
+            <div>
+              <div className="flex items-center justify-between pb-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291]">
+                  Telemetry Records
+                </span>
+                <span className="text-[11px] font-mono font-bold text-[#18191c] dark:text-[#edebe6]">
+                  {pastRequestsCount} Archived
+                </span>
+              </div>
+
+              <h3 className="text-base font-bold text-[#18191c] dark:text-[#edebe6] group-hover:text-petrol-700 dark:group-hover:text-petrol-400 transition-colors">
                 View Past Requests
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Inspect historical simulation campaigns, detailed reports, call recordings, sent emails, and chat with the AI assistant.
+              <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] mt-1.5 leading-relaxed">
+                Review historical audit commissions, inspect detailed employee reaction reports, listen to synthesized vishing call recordings, and query the AI Behavioral Analyst.
               </p>
             </div>
-          </div>
 
-          <div className="pt-6 mt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-cyan-600 dark:text-cyan-400">
-            <span>{pastRequestsCount} Recorded Assessments</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
-          </div>
-        </div>
-
-        {/* Card 2: Request a new test */}
-        <div
-          onClick={() => onNavigate('new-request')}
-          className="cyber-card p-6 sm:p-7 rounded-3xl cursor-pointer group flex flex-col justify-between border-2 hover:border-emerald-500/60 transition-all duration-300 hover:scale-[1.02] shadow-lg relative overflow-hidden"
-        >
-          <div className="space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/30 shadow-sm group-hover:scale-110 transition-transform">
-              <PlusCircle className="w-6 h-6" />
+            <div className="pt-4 mt-3 border-t border-[#ded9cc] dark:border-white/[0.08] flex items-center justify-between text-xs font-semibold text-[#18191c] dark:text-[#edebe6]">
+              <span>Access Audit Logs</span>
+              <ChevronRight className="w-4 h-4 text-[#7e7b72] group-hover:translate-x-1 transition-transform" />
             </div>
+          </div>
 
+          {/* Card 3: Protection against Cyber Attacks */}
+          <div 
+            onClick={() => onNavigate('protection')}
+            className="cyber-card p-5 sm:p-6 rounded-md cursor-pointer group flex flex-col justify-between border active:scale-[0.98] transition-all duration-200 ease-out flex-1"
+          >
             <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
-                Request a New Test
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Upload your employee list (Email & Phone No.), select attack parameters, and launch an authorized security assessment via Razorpay.
-              </p>
-            </div>
-          </div>
+              <div className="flex items-center justify-between pb-2">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291]">
+                  Playbooks & Directives
+                </span>
+                <span className="text-[11px] font-mono text-sage-700 dark:text-sage-400 font-semibold">
+                  Policy v3.1
+                </span>
+              </div>
 
-          <div className="pt-6 mt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
-            <span>Upload Employee Data & Pay</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
-          </div>
-        </div>
-
-        {/* Card 3: Protection against Cyber Attacks */}
-        <div
-          onClick={() => onNavigate('protection')}
-          className="cyber-card p-6 sm:p-7 rounded-3xl cursor-pointer group flex flex-col justify-between border-2 hover:border-indigo-500/60 transition-all duration-300 hover:scale-[1.02] shadow-lg relative overflow-hidden"
-        >
-          <div className="space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/30 shadow-sm group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">
+              <h3 className="text-base font-bold text-[#18191c] dark:text-[#edebe6] group-hover:text-petrol-700 dark:group-hover:text-petrol-400 transition-colors">
                 Protection against Cyber Attacks
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-                Empower your workforce with tailored micro-training, policy verification scripts, vishing defense tactics, and detection checklists.
+              <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] mt-1.5 leading-relaxed">
+                Workforce defensive protocols: 30-Second Cognitive Pause, dual-channel verification for payment approvals, and direct integration with 1-click SOC reporting.
               </p>
             </div>
-          </div>
 
-          <div className="pt-6 mt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
-            <span>Security Awareness Guide</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+            <div className="pt-4 mt-3 border-t border-[#ded9cc] dark:border-white/[0.08] flex items-center justify-between text-xs font-semibold text-[#18191c] dark:text-[#edebe6]">
+              <span>Review Defense Directives</span>
+              <ChevronRight className="w-4 h-4 text-[#7e7b72] group-hover:translate-x-1 transition-transform" />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Quick Statistics Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto pt-4">
-        <div className="cyber-card p-4 rounded-2xl text-center">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Overall Detection Rate</span>
-          <div className="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono mt-1">74.2%</div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">+28% post-training</span>
+      {/* Editorial Metric Strip: Clean, High-Fidelity Ledger Layout */}
+      <div className="pt-2">
+        <div className="flex items-center justify-between pb-3">
+          <span className="text-[11px] font-mono tracking-widest uppercase text-[#737067] dark:text-[#888d9c]">
+            Benchmark Telemetry Across Ingested Cohorts
+          </span>
+          <span className="text-[11px] font-mono text-[#8a867c] dark:text-[#747885]">
+            N=184 AUDITED SESSIONS
+          </span>
         </div>
 
-        <div className="cyber-card p-4 rounded-2xl text-center">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Mean Time to Report</span>
-          <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono mt-1">114s</div>
-          <span className="text-[10px] text-slate-500">Fast SOC notification</span>
-        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          
+          <div className="cyber-card p-4 rounded-sm border">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">
+              Mean Detection Rate
+            </span>
+            <div className="text-2xl font-bold font-mono text-[#18191c] dark:text-[#edebe6] mt-1 tracking-tight">
+              74.2%
+            </div>
+            <div className="flex items-center gap-1 text-[11px] text-sage-700 dark:text-sage-400 mt-1 font-mono">
+              <span>↑ +28.4%</span>
+              <span className="text-[#868378] dark:text-[#6a6f7b]">post-remediation</span>
+            </div>
+          </div>
 
-        <div className="cyber-card p-4 rounded-2xl text-center">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Unsafe Action Rate</span>
-          <div className="text-2xl font-black text-rose-600 dark:text-rose-400 font-mono mt-1">14.5%</div>
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Down from 48%</span>
-        </div>
+          <div className="cyber-card p-4 rounded-sm border">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">
+              Mean Time to Report
+            </span>
+            <div className="text-2xl font-bold font-mono text-[#18191c] dark:text-[#edebe6] mt-1 tracking-tight">
+              114s
+            </div>
+            <div className="text-[11px] text-[#6c707d] dark:text-[#8c919f] mt-1 font-mono">
+              Target threshold &lt; 180s
+            </div>
+          </div>
 
-        <div className="cyber-card p-4 rounded-2xl text-center">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Simulations Executed</span>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono mt-1">180+</div>
-          <span className="text-[10px] text-slate-500">Email & Voice Vishing</span>
+          <div className="cyber-card p-4 rounded-sm border">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">
+              Compromise Vulnerability
+            </span>
+            <div className="text-2xl font-bold font-mono text-crimson-600 dark:text-crimson-400 mt-1 tracking-tight">
+              14.5%
+            </div>
+            <div className="text-[11px] text-sage-700 dark:text-sage-400 mt-1 font-mono">
+              Down from 48.0% baseline
+            </div>
+          </div>
+
+          <div className="cyber-card p-4 rounded-sm border">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-[#7e7b72] dark:text-[#7d8291] block">
+              Dual-Vector Coverage
+            </span>
+            <div className="text-2xl font-bold font-mono text-petrol-700 dark:text-petrol-400 mt-1 tracking-tight">
+              100%
+            </div>
+            <div className="text-[11px] text-[#6c707d] dark:text-[#8c919f] mt-1 font-mono">
+              Email payloads + Audio vishing
+            </div>
+          </div>
+
         </div>
       </div>
     </div>

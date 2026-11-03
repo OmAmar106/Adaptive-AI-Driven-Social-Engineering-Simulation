@@ -5,11 +5,8 @@ import {
   Lock, 
   PhoneCall, 
   Mail, 
-  AlertTriangle, 
-  CheckCircle2, 
-  HelpCircle,
   Clock,
-  Sparkles
+  ExternalLink
 } from 'lucide-react';
 
 interface ProtectionGuideViewProps {
@@ -22,22 +19,23 @@ export const ProtectionGuideView: React.FC<ProtectionGuideViewProps> = ({
   onRequestTest,
 }) => {
   return (
-    <div className="max-w-4xl mx-auto space-y-6 py-4">
+    <div className="max-w-4xl mx-auto space-y-6 py-2">
       
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b border-[#ded9cc] dark:border-white/[0.08]">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
-            className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
+            className="p-1.5 rounded-sm bg-[#ffffff] dark:bg-[#1a1c22] hover:bg-[#edebe4] dark:hover:bg-[#23262f] border border-[#ded9cc] dark:border-white/[0.1] text-[#4b4e57] dark:text-[#a5abb8] active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer"
+            title="Back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Workforce Defense Protocols
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+            <div className="font-mono text-[10px] tracking-wider uppercase text-[#737067] dark:text-[#888d9c]">
+              Defensive Directives // Policy v3.1
+            </div>
+            <h2 className="text-xl font-bold tracking-tight text-[#18191c] dark:text-[#edebe6]">
               Protection against Cyber Attacks
             </h2>
           </div>
@@ -45,76 +43,80 @@ export const ProtectionGuideView: React.FC<ProtectionGuideViewProps> = ({
 
         <button
           onClick={onRequestTest}
-          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+          className="px-3.5 py-1.5 rounded-sm bg-petrol-700 dark:bg-petrol-600 hover:bg-petrol-800 dark:hover:bg-petrol-500 text-white font-bold text-xs shadow-micro border border-petrol-800 dark:border-petrol-400 active:scale-[0.98] transition-all cursor-pointer"
         >
-          <span>Request New Test</span>
+          <span>Commission Assessment</span>
         </button>
       </div>
 
-      {/* Guide Cards */}
+      {/* Guide Cards: Asymmetric 2x2 Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         
         {/* Rule 1: The 30-Second Breath Rule */}
-        <div className="cyber-card p-6 rounded-3xl space-y-3">
-          <div className="w-10 h-10 rounded-2xl bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
-            <Clock className="w-5 h-5" />
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-2 border">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase text-[#737067] dark:text-[#888d9c]">Protocol 01</span>
+            <Clock className="w-4 h-4 text-amberwarm-600 dark:text-amberwarm-400" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            1. The "30-Second Pause" Rule
+          <h3 className="text-sm font-bold text-[#18191c] dark:text-[#edebe6]">
+            The 30-Second Cognitive Pause
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Attackers rely on synthetic urgency (e.g. "Do this within 90 minutes or your account is suspended") to trigger panic. Whenever you feel rushed, stop for 30 seconds and inspect the sender domain carefully.
+          <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed">
+            Attack pretexts rely on artificial urgency (e.g. &ldquo;Escrow account closes in 45 minutes&rdquo;) to bypass executive judgment. When an email or message demands an immediate wire, stop for 30 seconds to inspect message headers.
           </p>
         </div>
 
         {/* Rule 2: Out-of-Band Financial Verification */}
-        <div className="cyber-card p-6 rounded-3xl space-y-3">
-          <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
-            <Lock className="w-5 h-5" />
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-2 border">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase text-[#737067] dark:text-[#888d9c]">Protocol 02</span>
+            <Lock className="w-4 h-4 text-petrol-700 dark:text-petrol-400" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            2. Dual-Channel Financial Verification
+          <h3 className="text-sm font-bold text-[#18191c] dark:text-[#edebe6]">
+            Dual-Channel Escrow Verification
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Never authorize wire transfers or bank account changes requested via email or SMS alone. Always verbally confirm using a pre-verified corporate telephone extension from the company intranet.
+          <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed">
+            Never authorize payment releases, vendor wire changes, or gift card disbursements based on an email alone. Always initiate verbal confirmation over a pre-verified corporate telephone extension.
           </p>
         </div>
 
         {/* Rule 3: Handling High-Pressure Callers (Vishing) */}
-        <div className="cyber-card p-6 rounded-3xl space-y-3">
-          <div className="w-10 h-10 rounded-2xl bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
-            <PhoneCall className="w-5 h-5" />
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-2 border">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase text-[#737067] dark:text-[#888d9c]">Protocol 03</span>
+            <PhoneCall className="w-4 h-4 text-crimson-600 dark:text-crimson-400" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            3. Vishing & Voice AI Caller Defense
+          <h3 className="text-sm font-bold text-[#18191c] dark:text-[#edebe6]">
+            Inbound Voice Vishing Defense
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Legitimate IT teams will NEVER ask you to read out 6-digit MFA one-time passcodes over an inbound call. If pressed, politely challenge for an internal ticket ID and hang up immediately.
+          <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed">
+            Legitimate IT engineers will never ask you to disclose 6-digit MFA one-time passcodes over an inbound call. Challenge the caller for an open ServiceNow incident ID and terminate the call immediately if pressure escalates.
           </p>
         </div>
 
         {/* Rule 4: Domain Typosquatting Inspection */}
-        <div className="cyber-card p-6 rounded-3xl space-y-3">
-          <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold">
-            <Mail className="w-5 h-5" />
+        <div className="cyber-card p-5 sm:p-6 rounded-md space-y-2 border">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase text-[#737067] dark:text-[#888d9c]">Protocol 04</span>
+            <Mail className="w-4 h-4 text-petrol-700 dark:text-petrol-400" />
           </div>
-          <h3 className="text-base font-bold text-slate-900 dark:text-white">
-            4. Spotting Typosquatting & Fake Subdomains
+          <h3 className="text-sm font-bold text-[#18191c] dark:text-[#edebe6]">
+            Domain Typosquatting Inspection
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Examine the exact domain after the @ sign. Attackers use lookalikes such as <code>novatech-portal-exec.com</code> instead of the legitimate <code>novatech-corp.com</code>.
+          <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed">
+            Examine the exact domain string following the &lsquo;@&rsquo; sign. Adversaries register lookalikes such as <code className="bg-[#edebe4] dark:bg-[#121317] px-1 py-0.5 rounded-sm font-mono text-[11px]">novatech-portal-security.com</code> to simulate authentic portals.
           </p>
         </div>
       </div>
 
-      {/* Incident Reporting Directive */}
-      <div className="cyber-card p-6 rounded-3xl border-2 border-cyan-500/30 space-y-3 bg-cyan-50/50 dark:bg-cyan-950/20">
-        <div className="flex items-center gap-2 font-bold text-cyan-800 dark:text-cyan-300 text-sm">
-          <ShieldCheck className="w-5 h-5" />
-          <span>The 1-Click SOC PhishAlert Button</span>
+      {/* Incident Reporting Directive: High-Fidelity Callout */}
+      <div className="p-5 rounded-md border border-[#ded9cc] dark:border-white/[0.12] bg-[#edebe4]/50 dark:bg-[#15161b] space-y-2">
+        <div className="flex items-center gap-2 font-bold text-xs uppercase font-mono tracking-wider text-[#18191c] dark:text-[#edebe6]">
+          <ShieldCheck className="w-4 h-4 text-petrol-700 dark:text-petrol-400" />
+          <span>Mandatory SOC Escalation: The 1-Click PhishAlert Button</span>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          If you receive any suspicious communication, do not click links or reply. Click the <strong>PhishAlert</strong> button located in your Outlook or Gmail client ribbon to immediately quarantine the payload and notify our automated SOC response team.
+        <p className="text-xs text-[#5f636f] dark:text-[#9ea3b1] leading-relaxed">
+          If you receive an unverified prompt, do not click embedded hyperlinks or reply to the sender. Click the <strong>PhishAlert</strong> button located in your Outlook or Gmail client ribbon to immediately quarantine the message and dispatch metadata to the SOC incident queue.
         </p>
       </div>
     </div>

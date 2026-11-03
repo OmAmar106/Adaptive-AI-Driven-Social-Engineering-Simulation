@@ -13,20 +13,20 @@ import { INITIAL_WIREFRAME_REQUESTS } from './data/wireframeData';
 import { WireframePastRequest } from './types';
 
 export function App() {
-  // Navigation View State (matching Image 2 Wireframe Flow)
+  // Navigation View State (matching Wireframe Flow)
   const [currentView, setCurrentView] = useState<'home' | 'past-requests' | 'new-request' | 'detailed-report' | 'ai-chatbot' | 'protection'>('home');
 
-  // Theme Management (Light <-> Dark with smooth 400ms transition)
+  // Theme Management (Light <-> Dark with smooth 350ms transition)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('aegisphish-theme');
     return (saved === 'light' || saved === 'dark') ? saved : 'dark';
   });
 
-  // Requests Data State (Matching Image 2: "dd/mm/yyyy description status")
+  // Requests Data State (Matching Wireframe: "dd/mm/yyyy description status")
   const [pastRequests, setPastRequests] = useState<WireframePastRequest[]>(INITIAL_WIREFRAME_REQUESTS);
   const [selectedRequest, setSelectedRequest] = useState<WireframePastRequest>(INITIAL_WIREFRAME_REQUESTS[0]);
 
-  // Payment Portal Modal State (Matching Image 2: "Payment Portal — Razorpay")
+  // Payment Portal Modal State (Matching Wireframe: "Payment Portal — Razorpay")
   const [isRazorpayOpen, setIsRazorpayOpen] = useState(false);
   const [pendingPaymentData, setPendingPaymentData] = useState<{
     description: string;
@@ -34,7 +34,7 @@ export function App() {
     amount: number;
   } | null>(null);
 
-  // Auth Modal State (Matching Image 2: "Signup | Login")
+  // Auth Modal State (Matching Wireframe: "Signup | Login")
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<{ name: string; email: string; company: string } | null>(null);
 
@@ -53,7 +53,7 @@ export function App() {
     setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
     setTimeout(() => {
       document.documentElement.classList.remove('theme-transitioning');
-    }, 450);
+    }, 380);
   };
 
   // Flow: New Request -> Pay button clicked -> Open Razorpay Modal
@@ -62,7 +62,7 @@ export function App() {
     setIsRazorpayOpen(true);
   };
 
-  // Flow: Razorpay Payment Success -> Push Request into Redis/Database -> Open Past Requests
+  // Flow: Razorpay Payment Success -> Push Request into Record State -> Open Past Requests
   const handlePaymentSuccess = () => {
     if (!pendingPaymentData) return;
 
@@ -75,9 +75,9 @@ export function App() {
       description: pendingPaymentData.description,
       status: 'In Progress',
       targetCount: pendingPaymentData.employees.length,
-      detectionRate: 65,
-      compromiseRate: 18,
-      avgResponseTimeSec: 110,
+      detectionRate: 64,
+      compromiseRate: 16,
+      avgResponseTimeSec: 104,
       callRecordings: [
         {
           id: `rec-${Date.now()}`,
@@ -110,16 +110,12 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#060a12] text-slate-900 dark:text-slate-100 flex flex-col font-sans relative overflow-x-hidden transition-colors duration-400">
+    <div className="min-h-screen bg-[#f6f5f1] dark:bg-[#101114] text-[#18191c] dark:text-[#edebe6] flex flex-col font-sans relative overflow-x-hidden">
       
-      {/* Background Cyber Grid Pattern */}
-      <div className="fixed inset-0 cyber-grid pointer-events-none z-0" />
+      {/* Precision Architectural Hairline Grid */}
+      <div className="fixed inset-0 cyber-grid pointer-events-none z-0 opacity-80" />
 
-      {/* Ambient Lighting Orbs */}
-      <div className="fixed -top-40 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-[128px] pointer-events-none z-0" />
-      <div className="fixed top-1/2 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-[128px] pointer-events-none z-0" />
-
-      {/* Clean Uncluttered Navbar matching Wireframe */}
+      {/* Clean Header Bar */}
       <Navbar
         currentView={currentView}
         onSelectView={(v: any) => setCurrentView(v)}
@@ -128,8 +124,8 @@ export function App() {
         onOpenAuth={() => setIsAuthOpen(true)}
       />
 
-      {/* Main Container according to Wireframe Screen Flow */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 relative z-10">
         
         {/* Screen 1: Home Dashboard with 3 Core Actions */}
         {currentView === 'home' && (
@@ -205,26 +201,26 @@ export function App() {
         />
       )}
 
-      {/* Auth Modal: Signup | Login matching wireframe top left */}
+      {/* Auth Modal: Signup | Login */}
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
         onLoginSuccess={(user) => {
           setCurrentUser(user);
-          alert(`Welcome back, ${user.name}! Connected to ${user.company}.`);
         }}
       />
 
-      {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-950/50 py-4 text-center text-xs text-slate-500 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-cyan-500" />
-            <span className="font-semibold text-slate-700 dark:text-slate-300">AegisPhish AI</span>
-            <span>— Social Engineering Simulation Platform</span>
+      {/* Clean Technical Ledger Footer */}
+      <footer className="border-t border-[#ded9cc] dark:border-white/[0.07] bg-[#fbfbf9]/80 dark:bg-[#121317]/80 backdrop-blur-md py-4 text-xs text-[#70747f] dark:text-[#8a8f9c]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-1.5 h-1.5 rounded-none bg-petrol-600 dark:bg-petrol-500" />
+            <span className="font-semibold tracking-tight text-[#18191c] dark:text-[#edebe6]">AegisPhish Defense</span>
+            <span className="text-[#a49f93] dark:text-[#4d515c]">/</span>
+            <span className="font-mono text-[11px]">SOC AUDIT SPECIFICATION v2.4</span>
           </div>
-          <div>
-            Aligned with Wireframe Architecture & Payment Gateways
+          <div className="font-mono text-[11px] text-[#868378] dark:text-[#6a6f7b]">
+            RESTRICTED // CORPORATE DEFENSIVE SIMULATION TELEMETRY
           </div>
         </div>
       </footer>

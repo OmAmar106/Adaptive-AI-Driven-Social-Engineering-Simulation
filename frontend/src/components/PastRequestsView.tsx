@@ -2,13 +2,10 @@ import React from 'react';
 import { 
   FileText, 
   MessageSquare, 
-  ChevronRight, 
-  Clock, 
-  Calendar, 
-  CheckCircle2, 
-  ArrowRight,
-  PlusCircle,
-  Eye
+  PlusCircle, 
+  ArrowUpRight,
+  ShieldCheck,
+  Activity
 } from 'lucide-react';
 import { WireframePastRequest } from '../types';
 
@@ -26,29 +23,32 @@ export const PastRequestsView: React.FC<PastRequestsViewProps> = ({
   onNewRequest,
 }) => {
   return (
-    <div className="max-w-5xl mx-auto space-y-6 py-4">
+    <div className="max-w-5xl mx-auto space-y-6 py-2">
       
-      {/* Header matching Image 2 "Past Requests" */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
+      {/* Editorial Header matching Wireframe "Past Requests" */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#ded9cc] dark:border-white/[0.08]">
         <div>
-          <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Past Requests
+          <div className="font-mono text-[10px] tracking-wider uppercase text-[#737067] dark:text-[#888d9c]">
+            Audit Telemetry // Wireframe Flow Step 03
+          </div>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#18191c] dark:text-[#edebe6] mt-0.5">
+            Past Requests Ledger
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Historical security simulation commissions, telemetry records, and reports.
+          <p className="text-xs text-[#636773] dark:text-[#8f94a3] mt-1">
+            Historical simulation campaigns, telemetry records, and forensic audit reports.
           </p>
         </div>
 
         <button
           onClick={onNewRequest}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shadow-md shadow-cyan-600/20 transition-all self-start sm:self-auto"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-sm bg-[#ffffff] dark:bg-[#1a1c22] hover:bg-[#edebe4] dark:hover:bg-[#23262f] text-[#18191c] dark:text-[#edebe6] border border-[#ded9cc] dark:border-white/[0.12] text-xs font-semibold shadow-micro active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer self-start sm:self-auto"
         >
-          <PlusCircle className="w-4 h-4" />
+          <PlusCircle className="w-3.5 h-3.5 text-petrol-600 dark:text-petrol-400" />
           <span>New Assessment</span>
         </button>
       </div>
 
-      {/* Requests List matching Image 2: "dd/mm/yyyy description status" */}
+      {/* Requests Ledger Table / Cards matching Wireframe: "dd/mm/yyyy description status" */}
       <div className="space-y-3">
         {requests.map((req) => {
           const isCompleted = req.status === 'Completed';
@@ -56,56 +56,62 @@ export const PastRequestsView: React.FC<PastRequestsViewProps> = ({
           return (
             <div
               key={req.id}
-              className="cyber-card p-5 sm:p-6 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-200 hover:border-cyan-500/50"
+              className="cyber-card p-4 sm:p-5 rounded-md flex flex-col md:flex-row md:items-center justify-between gap-4 border hover:border-petrol-600/40 transition-all duration-200"
             >
-              {/* Left Column: Date + Description + Status */}
+              {/* Left Column: Date + Description + Telemetry Status */}
               <div className="space-y-1.5 flex-1">
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-cyan-700 dark:text-cyan-300 border border-slate-200 dark:border-slate-700">
-                    📅 {req.date}
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-sm bg-[#edebe4] dark:bg-[#1f2229] text-[#18191c] dark:text-[#edebe6] border border-[#ded9cc] dark:border-white/[0.08]">
+                    {req.date}
                   </span>
                   
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider ${
+                  <span className={`px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider font-semibold border ${
                     isCompleted
-                      ? 'bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800'
-                      : 'bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-800'
+                      ? 'bg-sage-50 dark:bg-sage-950/40 text-sage-800 dark:text-sage-300 border-sage-300 dark:border-sage-800'
+                      : 'bg-amberwarm-50 dark:bg-amberwarm-950/40 text-amberwarm-800 dark:text-amberwarm-300 border-amberwarm-300 dark:border-amberwarm-800'
                   }`}>
                     {req.status}
                   </span>
+
+                  <span className="text-[11px] font-mono text-[#78756c] dark:text-[#7f8493] hidden sm:inline">
+                    // ID: {req.id}
+                  </span>
                 </div>
 
-                <h3 className="text-base font-bold text-slate-900 dark:text-white pt-0.5">
+                <h3 className="text-sm sm:text-base font-bold text-[#18191c] dark:text-[#edebe6] pt-0.5">
                   {req.description}
                 </h3>
 
-                <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 pt-1">
-                  <span>Scope: <strong>{req.targetCount} targets</strong></span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#636773] dark:text-[#8f94a3] pt-0.5 font-mono text-[11px]">
+                  <span>Scope: <strong className="text-[#18191c] dark:text-[#edebe6]">{req.targetCount} targets</strong></span>
                   <span>•</span>
-                  <span>Detection: <strong className="text-cyan-600 dark:text-cyan-400 font-mono">{req.detectionRate}%</strong></span>
+                  <span>Detection: <strong className="text-petrol-700 dark:text-petrol-400">{req.detectionRate}%</strong></span>
                   <span>•</span>
-                  <span>Compromise: <strong className="text-rose-600 dark:text-rose-400 font-mono">{req.compromiseRate}%</strong></span>
+                  <span>Compromise: <strong className="text-crimson-600 dark:text-crimson-400">{req.compromiseRate}%</strong></span>
+                  <span>•</span>
+                  <span>Reaction: <strong className="text-[#18191c] dark:text-[#edebe6]">{req.avgResponseTimeSec}s</strong></span>
                 </div>
               </div>
 
-              {/* Right Column: The Two Wireframe Branches from Image 2 */}
-              <div className="flex items-center gap-2.5 shrink-0 pt-2 md:pt-0">
+              {/* Right Column: The Two Wireframe Branches from User Sketch */}
+              <div className="flex items-center gap-2 shrink-0 pt-2 md:pt-0">
                 
                 {/* Branch 1: Detailed Report */}
                 <button
                   onClick={() => onOpenReport(req)}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-cyan-50 dark:hover:bg-slate-700 hover:text-cyan-700 dark:hover:text-cyan-300 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#ffffff] dark:bg-[#1a1c22] hover:bg-[#edebe4] dark:hover:bg-[#23262f] text-[#18191c] dark:text-[#edebe6] text-xs font-semibold border border-[#ded9cc] dark:border-white/[0.12] active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer shadow-micro"
                 >
-                  <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                  <FileText className="w-3.5 h-3.5 text-petrol-600 dark:text-petrol-400" />
                   <span>Detailed Report</span>
                 </button>
 
-                {/* Branch 2: AI Chatbot */}
+                {/* Branch 2: Ask AI Chatbot */}
                 <button
                   onClick={() => onOpenChatbot(req)}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200 dark:border-indigo-800 transition-colors shadow-sm"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#ffffff] dark:bg-[#1a1c22] hover:bg-[#edebe4] dark:hover:bg-[#23262f] text-[#18191c] dark:text-[#edebe6] text-xs font-semibold border border-[#ded9cc] dark:border-white/[0.12] active:scale-[0.98] transition-all duration-200 ease-out cursor-pointer shadow-micro"
                 >
-                  <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                  <span>Ask AI Chatbot</span>
+                  <MessageSquare className="w-3.5 h-3.5 text-petrol-600 dark:text-petrol-400" />
+                  <span>Ask AI Analyst</span>
                 </button>
               </div>
             </div>

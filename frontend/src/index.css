@@ -8,30 +8,20 @@
   }
 
   body {
-    @apply min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-400;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply min-h-screen antialiased selection:bg-petrol-500/20 selection:text-petrol-400;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
   }
 
-  /* Dark mode default */
+  /* Dark mode: Deep volcanic charcoal / obsidian with warm undertones */
   html.dark body {
-    background-color: #060a12;
-    color: #f1f5f9;
-    background-image: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.12), transparent),
-      radial-gradient(ellipse 60% 40% at 100% 60%, rgba(99, 102, 241, 0.08), transparent),
-      radial-gradient(ellipse 50% 30% at 0% 80%, rgba(244, 63, 94, 0.06), transparent);
-    background-attachment: fixed;
+    background-color: #101114;
+    color: #edebe6;
   }
 
-  /* Light mode */
+  /* Light mode: Soft organic alabaster / warm cream */
   html:not(.dark) body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    background-image: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.06), transparent),
-      radial-gradient(ellipse 60% 40% at 100% 60%, rgba(99, 102, 241, 0.04), transparent),
-      radial-gradient(ellipse 50% 30% at 0% 80%, rgba(244, 63, 94, 0.03), transparent);
-    background-attachment: fixed;
+    background-color: #f6f5f1;
+    color: #18191c;
   }
 }
 
@@ -40,244 +30,112 @@ html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *:before,
 html.theme-transitioning *:after {
-  transition: background-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
-              border-color 400ms cubic-bezier(0.4, 0, 0.2, 1),
-              color 300ms cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 400ms cubic-bezier(0.4, 0, 0.2, 1),
-              fill 300ms cubic-bezier(0.4, 0, 0.2, 1),
-              stroke 300ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 350ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 350ms cubic-bezier(0.16, 1, 0.3, 1),
+              color 250ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 350ms cubic-bezier(0.16, 1, 0.3, 1),
+              fill 250ms cubic-bezier(0.16, 1, 0.3, 1),
+              stroke 250ms cubic-bezier(0.16, 1, 0.3, 1) !important;
   transition-delay: 0s !important;
 }
 
-/* Cyber Matrix Background Grid */
+/* Architectural Hairline Grid Pattern */
 .cyber-grid {
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 40%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, #000 40%, transparent 100%);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, #000 35%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, #000 35%, transparent 95%);
 }
 
 html.dark .cyber-grid {
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
 }
 
 html:not(.dark) .cyber-grid {
   background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(24, 25, 28, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 25, 28, 0.035) 1px, transparent 1px);
 }
 
 /* Precision Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 html.dark ::-webkit-scrollbar-track {
-  background: #060a12;
+  background: #101114;
 }
 
 html:not(.dark) ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f6f5f1;
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: #252831;
+  border-radius: 2px;
 }
 
 html:not(.dark) ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: #d6d1c4;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #404452;
 }
 
-/* Glassmorphism cyber effects */
-html.dark .cyber-glass {
-  background: rgba(11, 17, 32, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.12);
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-}
-
-html:not(.dark) .cyber-glass {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
-}
-
+/* Precision Micro-Bordered Cards */
 html.dark .cyber-card {
-  background: #090f1d;
-  border: 1px solid rgba(30, 41, 59, 0.8);
-  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #15161a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25), inset 0 1px 0 0 rgba(255, 255, 255, 0.03);
+  transition: border-color 0.18s ease-out, box-shadow 0.18s ease-out;
 }
 
 html:not(.dark) .cyber-card {
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #ded9cc;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  transition: border-color 0.18s ease-out, box-shadow 0.18s ease-out;
 }
 
 html.dark .cyber-card:hover {
-  border-color: rgba(56, 189, 248, 0.35);
-  box-shadow: 0 16px 32px -8px rgba(6, 182, 212, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
-  transform: translateY(-1.5px);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 html:not(.dark) .cyber-card:hover {
-  border-color: rgba(6, 182, 212, 0.45);
-  box-shadow: 0 12px 28px -6px rgba(6, 182, 212, 0.15), 0 4px 8px -2px rgba(0, 0, 0, 0.04);
-  transform: translateY(-1.5px);
+  border-color: #beb8a8;
 }
 
-/* Light Mode Overrides for general containers */
-html:not(.dark) header {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+/* Form controls reset with crisp borders */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  background-color: #121317;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #edebe6;
 }
 
-html:not(.dark) footer {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus {
+  border-color: #0f766e;
+  outline: none;
 }
 
-html:not(.dark) .bg-slate-900,
-html:not(.dark) .bg-slate-900\/80,
-html:not(.dark) .bg-slate-900\/90,
-html:not(.dark) .bg-slate-900\/95,
-html:not(.dark) .bg-slate-900\/70,
-html:not(.dark) .bg-slate-900\/60 {
-  background-color: #ffffff !important;
-  border-color: #e2e8f0 !important;
-}
-
-html:not(.dark) .bg-slate-950,
-html:not(.dark) .bg-slate-950\/80,
-html:not(.dark) .bg-slate-950\/70,
-html:not(.dark) .bg-slate-950\/60,
-html:not(.dark) .bg-slate-950\/50,
-html:not(.dark) .bg-slate-950\/40,
-html:not(.dark) .bg-slate-950\/30,
-html:not(.dark) .bg-\[\#090e1a\],
-html:not(.dark) .bg-\[\#0c1220\],
-html:not(.dark) .bg-\[\#090f1e\]\/95 {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-}
-
-html:not(.dark) .bg-slate-800,
-html:not(.dark) .bg-slate-800\/90,
-html:not(.dark) .bg-slate-800\/80,
-html:not(.dark) .bg-slate-800\/60,
-html:not(.dark) .bg-slate-800\/40 {
-  background-color: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #1e293b !important;
-}
-
-html:not(.dark) .bg-slate-800:hover {
-  background-color: #e2e8f0 !important;
-}
-
-html:not(.dark) .text-white {
-  color: #0f172a !important;
-}
-
-html:not(.dark) .text-slate-100 {
-  color: #0f172a !important;
-}
-
-html:not(.dark) .text-slate-200 {
-  color: #1e293b !important;
-}
-
-html:not(.dark) .text-slate-300 {
-  color: #334155 !important;
-}
-
-html:not(.dark) .text-slate-400 {
-  color: #64748b !important;
-}
-
-html:not(.dark) .border-slate-800,
-html:not(.dark) .border-slate-800\/80,
-html:not(.dark) .border-slate-800\/60,
-html:not(.dark) .border-slate-700,
-html:not(.dark) .border-slate-700\/80 {
-  border-color: #e2e8f0 !important;
-}
-
-html:not(.dark) input:not([type="range"]),
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
 html:not(.dark) select,
 html:not(.dark) textarea {
-  background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  background-color: #fbfbf9;
+  border: 1px solid #ded9cc;
+  color: #18191c;
 }
 
-html:not(.dark) input[type="range"] {
-  background: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
-}
-
-/* Glowing Neon Elements */
-.cyber-glow-cyan {
-  box-shadow: 0 0 25px rgba(6, 182, 212, 0.28);
-}
-
-.cyber-glow-rose {
-  box-shadow: 0 0 25px rgba(244, 63, 94, 0.28);
-}
-
-.cyber-glow-emerald {
-  box-shadow: 0 0 25px rgba(16, 185, 129, 0.28);
-}
-
-/* Shimmer Button Accent */
-.cyber-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.cyber-shimmer::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transform: skewX(-20deg);
-  animation: shimmer 3.5s infinite;
-}
-
-/* Custom Styled Range Sliders */
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #06b6d4;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
-  border: 2px solid #083344;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-  background: #22d3ee;
+html:not(.dark) input:not([type="checkbox"]):not([type="radio"]):focus,
+html:not(.dark) select:focus,
+html:not(.dark) textarea:focus {
+  border-color: #0f766e;
+  outline: none;
 }

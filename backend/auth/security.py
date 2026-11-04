@@ -7,10 +7,16 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 SECRET_KEY = os.getenv("SECRET_KEY", None)
+
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is missing. Please configure it in backend/.env")
+
 assert(SECRET_KEY is not None)
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))

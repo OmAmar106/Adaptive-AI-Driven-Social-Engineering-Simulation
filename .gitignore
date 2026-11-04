@@ -29,5 +29,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# SQLite databases
+*.db
+
 check.py
 .venv

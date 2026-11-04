@@ -1,6 +1,33 @@
 import json
-import re
 from Models.AI_model import AIModel
+
+EMAIL_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "simulation_email",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "subject": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "persuasion_technique": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "subject",
+                "body",
+                "persuasion_technique"
+            ],
+            "additionalProperties": False
+        }
+    }
+}
 
 class EmailGenerator:
     def __init__(self):
@@ -19,29 +46,29 @@ class EmailGenerator:
         if not isinstance(persuasion_technique,str) or not persuasion_technique.strip():
             raise ValueError("Persuasion technique cannot be empty.")
 
+        if not isinstance(audience,str) or not audience.strip():
+            raise ValueError("Audience cannot be empty.")
+
+
         prompt=f"""
                 Generate a short cybersecurity awareness simulation email.
                 Scenario:{scenario}
                 Target audience:{audience}
                 Persuasion technique: {persuasion_technique}
-                Return ONLY a valid JSON object with these fields:
-                {{
-                    "subject": "Email subject",
-                    "body": "Email body",
-                    "persuasion_technique": "Technique used"
-                }}
-                Rules:
+                Requirements:
                 - Use a fictional organization and scenario.
                 - Keep the email concise.
                 - Use a safe placeholder such as [SIMULATION_LINK].
                 - Never request passwords, OTPs or sensitive information.
-                - Do not include real company impersonation or real login links.
-                - Do not include Markdown or code fences.
+                - Do not impersonate real organizations.
+                - Do not include real login links.
+                - This is for an authorized cybersecurity awareness simulation.
             """
 
         raw_response=self.ai.response(
             text=prompt,
-            history=[]
+            history=[],
+            response_format=EMAIL_SCHEMA
         )
         return self._parse_response(raw_response)
 
@@ -50,38 +77,29 @@ class EmailGenerator:
         if not isinstance(raw_response,str):
             raise ValueError("AI returned an invalid response.")
 
-        cleaned=re.sub(
-            r"^```(?:json)?\s*|\s*```$",
-            "",
-            raw_response.strip(),
-            flags=re.IGNORECASE
-        )
         try:
-            data=json.loads(cleaned)
+            data=json.loads(raw_response)
         except json.JSONDecodeError as error:
-            raise ValueError("AI did not return valid JSON.") from error
+            raise ValueError("AI returned invalid JSON.") from error
 
-        required_fields=[
+        required_fields={
             "subject",
             "body",
             "persuasion_technique"
-        ]
+        }
 
         if not isinstance(data,dict):
             raise ValueError("AI response must be a JSON object.")
 
-        for field in required_fields:
-            if (
-                field not in data
-                or not isinstance(data[field],str)
-                or not data[field].strip()
-            ):
-                raise ValueError(f"Missing or invalid field:{field}")
+        if set(data.keys())!=required_fields:
+            raise ValueError("AI response contains unexpected or missing fields.")
 
-        return {
-            "subject": data["subject"].strip(),
-            "body": data["body"].strip(),
-            "persuasion_technique": (
-                data["persuasion_technique"].strip()
-            )
+        for field in required_fields:
+            if not isinstance(data[field],str) or not data[field].strip():
+                raise ValueError(f"Missing or invalid field: {field}")
+
+        return{
+            "subject":data["subject"].strip(),
+            "body":data["body"].strip(),
+            "persuasion_technique":data["persuasion_technique"].strip()
         }

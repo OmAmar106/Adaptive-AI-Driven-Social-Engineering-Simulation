@@ -26,7 +26,7 @@ class AIModel:
 
         self.last_usage = None
 
-    def response(self, text, history=None):
+    def response(self, text, history=None, response_format=None):
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Input text cannot be empty.")
 
@@ -73,15 +73,30 @@ class AIModel:
         })
 
         try:
-            completion=self.client.chat.completions.create(
-                model=self.model,
-                messages=messages,
-                max_completion_tokens=400,
-                reasoning_effort="low",
-                include_reasoning=False
-            )
-            self.last_usage=completion.usage
-            return completion.choices[0].message.content
+            request_params = {
+                "model": self.model,
+                "messages": messages,
+                "max_completion_tokens": 400,
+                "reasoning_effort": "low",
+                "include_reasoning": False
+            }
 
+            if response_format is not None:
+                request_params["response_format"] = response_format
+
+            completion = self.client.chat.completions.create(
+                **request_params
+            )
+
+            self.last_usage = completion.usage
+
+            content = completion.choices[0].message.content
+
+            if not content:
+                raise RuntimeError("Groq returned an empty response.")
+            return content  
+
+        except RuntimeError:
+            raise
         except Exception as error:
             raise RuntimeError(f"Groq API request failed: {error}") from error

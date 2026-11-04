@@ -1,0 +1,11 @@
+employee_id,name,email,phone,department,job_role,location,preferred_language
+EMP001,Rahul Sharma,rahul@example.com,9876543210,Engineering,Software Developer,Nagpur,English
+EMP002,Priya Patil,priya@example.com,9876543211,HR,HR Executive,Pune,English
+EMP003,Amit Verma,amit@example.com,9876543212,Finance,Accountant,Mumbai,Hindi
+EMP004,Sneha Deshmukh,sneha@example.com,9876543213,Marketing,Marketing Executive,Nagpur,English
+EMP005,Rohan Gupta,rohan@example.com,9876543214,IT,System Administrator,Pune,Hindi
+EMP006,Ananya Rao,ananya@example.com,9876543215,Engineering,Backend Developer,Bengaluru,English
+EMP007,Karan Mehta,karan@example.com,9876543216,Sales,Sales Executive,Mumbai,English
+EMP008,Neha Joshi,neha@example.com,9876543217,Engineering,Frontend Developer,Nagpur,Hindi
+EMP009,Vikram Singh,vikram@example.com,9876543218,Operations,Operations Manager,Pune,English
+EMP010,Pooja Kulkarni,pooja@example.com,9876543219,HR,Recruiter,Mumbai,Hindi

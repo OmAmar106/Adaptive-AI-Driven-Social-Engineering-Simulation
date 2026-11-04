@@ -1,0 +1,73 @@
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy.orm import Session
+from auth.database import get_db
+from auth.router import get_current_user
+from Requests.models import SimulationRequest, RequestEmployee
+from Requests.schema import SimulationRequestResponse
+from Utils.csv_validator import validate_employee_csv
+
+router = APIRouter(prefix="/requests", tags=["Simulation Requests"])
+@router.post(
+    "/",
+    response_model=SimulationRequestResponse,
+    status_code=201,
+)
+
+async def create_simulation_request(
+    company_name:str=Form(...,min_length=2,max_length=150),
+    title:str=Form(...,min_length=3,max_length=200),
+    objective:str=Form(...,min_length=10,max_length=2000),
+    authorization_confirmed:bool=Form(...),
+    file: UploadFile=File(...),
+    current_user=Depends(get_current_user),
+    db: Session=Depends(get_db),
+):
+    if current_user.user_type!="user":
+        raise HTTPException(
+            status_code=403,
+            detail="Only company users can submit simulation requests.",
+        )
+
+    if not authorization_confirmed:
+        raise HTTPException(
+            status_code=400,
+            detail="You must confirm authorization to submit employee data.",
+        )
+
+    employees=await validate_employee_csv(file)
+
+    request=SimulationRequest(
+        requested_by=current_user.user_id,
+        company_name=company_name.strip(),
+        title=title.strip(),
+        objective=objective.strip(),
+        employee_count=len(employees),
+        original_filename=file.filename,
+        authorization_confirmed=True,
+        status="PENDING",
+    )
+
+    try:
+        db.add(request)
+        db.flush()
+
+        employee_records=[
+            RequestEmployee(
+                request_id=request.request_id,
+                **employee,
+            )
+            for employee in employees
+        ]
+        db.add_all(employee_records)
+        db.commit()
+        db.refresh(request)
+        return request
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save the simulation request.",
+        )
+    finally:
+        await file.close()

@@ -1,0 +1,105 @@
+import json
+from Models.AI_model import AIModel
+
+EMAIL_SCHEMA = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "simulation_email",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "subject": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "persuasion_technique": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "subject",
+                "body",
+                "persuasion_technique"
+            ],
+            "additionalProperties": False
+        }
+    }
+}
+
+class EmailGenerator:
+    def __init__(self):
+        self.ai = AIModel()
+
+    def generate_email(
+        self,
+        scenario,
+        persuasion_technique,
+        audience="employees"
+    ):
+
+        if not isinstance(scenario,str) or not scenario.strip():
+            raise ValueError("Scenario cannot be empty.")
+
+        if not isinstance(persuasion_technique,str) or not persuasion_technique.strip():
+            raise ValueError("Persuasion technique cannot be empty.")
+
+        if not isinstance(audience,str) or not audience.strip():
+            raise ValueError("Audience cannot be empty.")
+
+
+        prompt=f"""
+                Generate a short cybersecurity awareness simulation email.
+                Scenario:{scenario}
+                Target audience:{audience}
+                Persuasion technique: {persuasion_technique}
+                Requirements:
+                - Use a fictional organization and scenario.
+                - Keep the email concise.
+                - Use a safe placeholder such as [SIMULATION_LINK].
+                - Never request passwords, OTPs or sensitive information.
+                - Do not impersonate real organizations.
+                - Do not include real login links.
+                - This is for an authorized cybersecurity awareness simulation.
+            """
+
+        raw_response=self.ai.response(
+            text=prompt,
+            history=[],
+            response_format=EMAIL_SCHEMA
+        )
+        return self._parse_response(raw_response)
+
+    def _parse_response(self,raw_response):
+
+        if not isinstance(raw_response,str):
+            raise ValueError("AI returned an invalid response.")
+
+        try:
+            data=json.loads(raw_response)
+        except json.JSONDecodeError as error:
+            raise ValueError("AI returned invalid JSON.") from error
+
+        required_fields={
+            "subject",
+            "body",
+            "persuasion_technique"
+        }
+
+        if not isinstance(data,dict):
+            raise ValueError("AI response must be a JSON object.")
+
+        if set(data.keys())!=required_fields:
+            raise ValueError("AI response contains unexpected or missing fields.")
+
+        for field in required_fields:
+            if not isinstance(data[field],str) or not data[field].strip():
+                raise ValueError(f"Missing or invalid field: {field}")
+
+        return{
+            "subject":data["subject"].strip(),
+            "body":data["body"].strip(),
+            "persuasion_technique":data["persuasion_technique"].strip()
+        }

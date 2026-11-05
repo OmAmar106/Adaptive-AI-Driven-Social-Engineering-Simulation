@@ -18,6 +18,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend ./backend
 COPY .env* ./
 
+ENV PYTHONPATH=/app/backend:/app
+
 # Expose port
 EXPOSE 8000
 

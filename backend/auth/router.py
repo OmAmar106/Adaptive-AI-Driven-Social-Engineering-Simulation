@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from Redis.rate_limiter import rate_limit
 
 from .database import get_db
 from .models import User
@@ -19,6 +20,7 @@ from .security import (
     verify_password,
 )
 
+login_rate_limit=rate_limit(limit=5, window_seconds=60, key_prefix="auth-login",)
 router = APIRouter(prefix="/auth", tags=["auth"])
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -42,7 +44,11 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
+def login(
+        payload: LoginRequest, 
+        _:None = Depends(login_rate_limit),
+        db: Session = Depends(get_db),
+    ):
     user = db.scalar(select(User).where(User.user_id == payload.user_id))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(

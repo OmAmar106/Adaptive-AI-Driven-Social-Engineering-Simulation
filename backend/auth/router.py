@@ -1,9 +1,9 @@
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from Redis.rate_limiter import rate_limit
+from backend.Redis.rate_limiter import rate_limit
 
 from .database import get_db
 from .models import User
@@ -22,7 +22,7 @@ from .security import (
 
 login_rate_limit=rate_limit(limit=5, window_seconds=60, key_prefix="auth-login",)
 router = APIRouter(prefix="/auth", tags=["auth"])
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+security=HTTPBearer()
 
 
 @router.post(
@@ -63,7 +63,7 @@ def login(
 
 
 def get_current_user(
-    token=Depends(oauth2_scheme), db: Session = Depends(get_db)
+    credentials: HTTPAuthorizationCredentials = Depends(security), db: Session = Depends(get_db)
 ):
     credentials_error = HTTPException(
         status_code=401,
@@ -71,6 +71,7 @@ def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
+        token=credentials.credentials
         payload = decode_access_token(token)
         user_id = payload.get("sub")
         if user_id is None:

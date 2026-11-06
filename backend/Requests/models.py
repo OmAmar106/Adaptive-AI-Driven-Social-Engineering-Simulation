@@ -11,7 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
-from auth.database import Base
+from backend.auth.database import Base
 
 
 class SimulationRequest(Base):

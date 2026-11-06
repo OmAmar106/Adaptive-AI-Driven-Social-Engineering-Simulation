@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 
 try:
@@ -7,12 +6,17 @@ try:
     from .auth.router import router as auth_router
     from .Requests.router import router as requests_router
     from .Redis.redis_client import redis_client
+    from .admin.router import router as admin_router
+    from .Executions.models import SimulationExecution, EmployeeSimulationResult
+    from .Executions.router import router as executions_router
 except ImportError:
-    from auth.database import init_db
-    from auth.router import router as auth_router
-    from Requests.router import router as requests_router
-    from Redis.redis_client import redis_client
-
+    from backend.auth.database import init_db
+    from backend.auth.router import router as auth_router
+    from backend.Requests.router import router as requests_router
+    from backend.Redis.redis_client import redis_client
+    from backend.admin.router import router as admin_router
+    from backend.Executions.models import SimulationExecution, EmployeeSimulationResult
+    from backend.Executions.router import router as executions_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,3 +30,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Adaptive AI-Driven Social Engineering Simulation", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(requests_router)
+app.include_router(admin_router)
+app.include_router(executions_router)

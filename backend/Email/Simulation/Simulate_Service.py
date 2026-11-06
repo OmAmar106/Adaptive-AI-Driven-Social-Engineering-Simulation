@@ -1,37 +1,29 @@
-from Email.Simulation.Email_Generator import EmailGenerator
-from Email.Simulation.Email_Sender import send_email
+from backend.Jobs.queue import email_queue
+from backend.Jobs.email_tasks import run_email_simulation
+
 
 class SimulateService:
-    def __init__(self):
-        self.generator = EmailGenerator()
 
     def run_simulation(
-            self,
-            reciepient,
+        self,
+        recipient,
+        scenario,
+        persuasion_technique,
+        audience="employees",
+    ):
+
+        job = email_queue.enqueue(
+            run_email_simulation,
+            recipient,
             scenario,
             persuasion_technique,
-            audience="employees"
-    ):
-        generated_email=self.generator.generate_email(
-            scenario=scenario,
-            persuasion_technique=persuasion_technique,
-            audience=audience
-        )
-
-        subject=generated_email["subject"]
-        body=generated_email["body"]
-
-        email_result=send_email(
-            recipient=reciepient,
-            subject=subject,
-            body=body
+            audience,
+            job_timeout=300,
         )
 
         return {
-            "success":email_result["success"],
-            "recipient":email_result["recipient"],
-            "subject":subject,
-            "body":body,
-            "persuasion_technique":generated_email["persuasion_technique"],
-            "message":email_result["message"]
+            "success": True,
+            "job_id": job.id,
+            "status": job.get_status().value,
+            "message": "Email simulation has been queued successfully.",
         }

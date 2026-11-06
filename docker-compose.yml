@@ -60,9 +60,52 @@ services:
       timeout: 3s
       retries: 5
 
+  control-worker:
+    build: 
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: adaptive-ai-control-worker
+    command: rq worker --url redis://redis:6379/0 simulation-control
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app/backend
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart:
+      unless-stopped
+
+  email-worker:
+    build: 
+      context: .
+      dockerfile: backend/Dockerfile
+    command: rq worker --url redis://redis:6379/0 emails
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app/backend
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart:
+      unless-stopped
+
+
 networks:
   app-network:
     driver: bridge
 
 volumes:
   redis_data:
+
+
+# docker compose up -d --scale email-worker=10 :- To run 10 parallel email workers for sending emails in parallel. This is useful when you have a large number of employees to send emails to, and you want to speed up the process.

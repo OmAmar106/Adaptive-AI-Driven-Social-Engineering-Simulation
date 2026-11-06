@@ -1,0 +1,190 @@
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from backend.auth.database import get_db
+from backend.auth.router import require_admin
+from backend.Requests.models import SimulationRequest, RequestEmployee
+from backend.Executions.models import (
+    SimulationExecution,
+    EmployeeSimulationResult,
+)
+from backend.Executions.schemas import (
+    ExecutionLaunchRequest,
+    ExecutionResponse,
+    EmployeeResultResponse,
+)
+from backend.Jobs.queue import simulation_queue
+from backend.Jobs.execution_tasks import run_simulation_execution
+
+router = APIRouter(prefix="/executions", tags=["Executions"])
+
+@router.post(
+    "/{request_id}/launch",
+    response_model=ExecutionResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def launch_simulation(
+    request_id: str,
+    payload: ExecutionLaunchRequest,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    simulation_request = db.get(SimulationRequest, request_id)
+
+    if simulation_request is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Simulation request not found.",
+        )
+
+    if simulation_request.status != "APPROVED":
+        raise HTTPException(
+            status_code=409,
+            detail="Only approved simulation requests can be launched.",
+        )
+
+    if not simulation_request.authorization_confirmed:
+        raise HTTPException(
+            status_code=403,
+            detail="Authorization confirmation is required.",
+        )
+
+    active_execution = db.scalar(
+        select(SimulationExecution).where(
+            SimulationExecution.request_id == request_id,
+            SimulationExecution.status.in_(["QUEUED", "RUNNING"]),
+        )
+    )
+
+    if active_execution:
+        raise HTTPException(
+            status_code=409,
+            detail="An execution is already active for this request.",
+        )
+
+    employees = db.scalars(
+        select(RequestEmployee).where(
+            RequestEmployee.request_id == request_id
+        )
+    ).all()
+
+    if not employees:
+        raise HTTPException(
+            status_code=400,
+            detail="No employees found for this simulation request.",
+        )
+
+    if len(employees) != simulation_request.employee_count:
+        raise HTTPException(
+            status_code=409,
+            detail="Employee count does not match the submitted request.",
+        )
+
+    try:
+        execution = SimulationExecution(
+            request_id=request_id,
+            status="QUEUED",
+            total_employees=len(employees),
+            completed_count=0,
+            failed_count=0,
+        )
+
+        db.add(execution)
+        db.flush()
+
+        results = [
+            EmployeeSimulationResult(
+                execution_id=execution.execution_id,
+                employee_id=employee.id,
+                status="QUEUED",
+                outcome="PENDING",
+                persuasion_technique=payload.persuasion_technique,
+            )
+            for employee in employees
+        ]
+
+        db.add_all(results)
+        db.commit()
+        db.refresh(execution)
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not create simulation execution records.",
+        )
+
+    try:
+        job = simulation_queue.enqueue(
+            run_simulation_execution,
+            execution.execution_id,
+            payload.scenario,
+            payload.persuasion_technique,
+            payload.audience,
+            payload.dry_run,
+            job_timeout=300,
+        )
+        execution.rq_job_id = job.id
+        db.commit()
+        db.refresh(execution)
+
+    except Exception:
+        db.rollback()
+        failed_execution = db.get(
+            SimulationExecution,
+            execution.execution_id,
+        )
+
+        if failed_execution:
+            failed_execution.status = "FAILED"
+            failed_execution.completed_at = datetime.now(timezone.utc)
+            db.commit()
+
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Execution records were created, but the background "
+                "job could not be queued. Check the execution status."
+            ),
+        )
+    return execution
+
+@router.get(
+    "/{execution_id}",
+    response_model=ExecutionResponse,
+)
+def get_execution(
+    execution_id: str,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    execution = db.get(SimulationExecution, execution_id)
+    if execution is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Execution not found.",
+        )
+    return execution
+
+@router.get(
+    "/{execution_id}/employees",
+    response_model=list[EmployeeResultResponse],
+)
+def get_employee_results(
+    execution_id: str,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    execution = db.get(SimulationExecution, execution_id)
+    if execution is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Execution not found.",
+        )
+    results = db.scalars(
+        select(EmployeeSimulationResult).where(
+            EmployeeSimulationResult.execution_id == execution_id
+        )
+    ).all()
+    return results

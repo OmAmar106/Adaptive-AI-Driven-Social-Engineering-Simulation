@@ -9,6 +9,7 @@ try:
     from .admin.router import router as admin_router
     from .Executions.models import SimulationExecution, EmployeeSimulationResult
     from .Executions.router import router as executions_router
+    from .Email.router import router as tracking_router
 except ImportError:
     from backend.auth.database import init_db
     from backend.auth.router import router as auth_router
@@ -17,6 +18,7 @@ except ImportError:
     from backend.admin.router import router as admin_router
     from backend.Executions.models import SimulationExecution, EmployeeSimulationResult
     from backend.Executions.router import router as executions_router
+    from backend.Email.router import router as tracking_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,3 +34,4 @@ app.include_router(auth_router)
 app.include_router(requests_router)
 app.include_router(admin_router)
 app.include_router(executions_router)
+app.include_router(tracking_router)

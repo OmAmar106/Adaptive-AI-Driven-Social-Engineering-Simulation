@@ -3,17 +3,38 @@ from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from backend.auth.database import get_db
-from backend.Executions.models import EmailTracking
+from backend.Executions.models import EmailTracking,EmployeeSimulationResult
+from datetime import datetime,timezone
 
 router = APIRouter(tags=["Tracking"])
 
 
 @router.get("/track/{token}", include_in_schema=False)
 def track_email(token: str, db: Session = Depends(get_db)):
-    db.execute(
-        update(EmailTracking)
-        .where(EmailTracking.token == token)
-        .values(count=EmailTracking.count + 1)
-    )
-    db.commit()
-    raise HTTPException(status_code=404, detail="Not Found")
+    tracking=db.query(EmailTracking).filter(
+        EmailTracking.token==token
+    ).with_for_update().first()
+
+    if tracking is None:
+        raise HTTPException(status_code=404, detail="Tracking link not found")
+
+    result=db.get(EmployeeSimulationResult, tracking.result_id)
+
+    if result is None:
+        raise HTTPException(status_code=404, detail="Simulation result not found")
+
+    try:
+        tracking.count+=1
+        result.link_clicked=True
+        if result.clicked_at is None:
+            result.clicked_at=datetime.now(timezone.utc)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not record the click"
+        )
+
+    raise HTTPException(status_code=404, detail="Tracking recorded")

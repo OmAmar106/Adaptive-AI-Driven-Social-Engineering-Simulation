@@ -65,7 +65,7 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     container_name: adaptive-ai-control-worker
-    command: rq worker --url redis://redis:6379/0 simulation-control
+    command: python -m backend.Jobs.worker simulation-control
     env_file:
       - .env
     environment:
@@ -84,7 +84,7 @@ services:
     build: 
       context: .
       dockerfile: backend/Dockerfile
-    command: rq worker --url redis://redis:6379/0 emails
+    command: python -m backend.Jobs.worker emails
     env_file:
       - .env
     environment:

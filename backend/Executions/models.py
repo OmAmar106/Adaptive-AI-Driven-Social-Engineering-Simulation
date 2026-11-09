@@ -1,5 +1,4 @@
 import secrets
-import string
 from datetime import datetime, timezone
 from uuid import uuid4
 from sqlalchemy import (String,Integer,DateTime,Boolean,ForeignKey,Text,UniqueConstraint,)
@@ -8,19 +7,23 @@ from backend.auth.database import Base
 
 
 def generate_tracking_token() -> str:
-    alphabet = string.ascii_letters + string.digits
-    return "".join(secrets.choice(alphabet) for _ in range(10))
+    return secrets.token_urlsafe(32)    
 
 
 class EmailTracking(Base):
     __tablename__ = "email_tracking"
 
-    email: Mapped[str] = mapped_column(String(254), primary_key=True)
     token: Mapped[str] = mapped_column(
-        String(10),
+        String(64),
+        primary_key=True,
+        default=generate_tracking_token,
+    )
+    result_id: Mapped[str]=mapped_column(
+        String,
+        ForeignKey("employee_simulation_results.result_id"),
         nullable=False,
         unique=True,
-        default=generate_tracking_token,
+        index=True,
     )
     count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
@@ -83,6 +86,26 @@ class SimulationExecution(Base):
     String(100),
     nullable=True,
     unique=True,
+    )
+
+    scenario: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    persuasion_technique: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
+    audience: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
+    dry_run: Mapped[bool | None] = mapped_column(
+        Boolean,
+        nullable=True,
     )
 
 

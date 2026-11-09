@@ -158,6 +158,11 @@ class EmployeeSimulationResult(Base):
         default=False,
     )
 
+    opened_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
     link_clicked: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

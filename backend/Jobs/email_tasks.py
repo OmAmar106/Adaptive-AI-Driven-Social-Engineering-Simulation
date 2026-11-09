@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
 from backend.Executions.models import (EmployeeSimulationResult, EmailTracking)
 from backend.Jobs.execution_status import refresh_execution_status
+import html
 
 load_dotenv()
 
@@ -39,6 +40,15 @@ def run_email_simulation(
         execution_id=result.execution_id
         result.status="RUNNING"
         db.commit()
+        base_url=os.getenv("BACKEND_BASE_URL","").rstrip("/")
+
+        parsed_url=urlparse(base_url)
+
+        if(
+            parsed_url.scheme not in ("http","https") or not parsed_url.netloc
+        ):
+            raise ValueError("Invalid BACKEND_BASE_URL configuration")
+
         generator = EmailGenerator()
 
         generated_email = generator.generate_email(
@@ -65,32 +75,33 @@ def run_email_simulation(
             db.add(tracking)
             db.flush()
 
-        base_url=os.getenv("BACKEND_BASE_URL","").rstrip("/")
-
-        parsed_url=urlparse(base_url)
-
-        if(
-            parsed_url.scheme not in ("http","https") or not parsed_url.netloc
-        ):
-            raise ValueError("Invalid BACKEND_BASE_URL configuration")
-
         tracking_url=f"{base_url}/track/{tracking.token}"
+        open_tracking_url=f"{base_url}/open/{tracking.token}"
 
         if body.count("[SIMULATION_LINK]")!=1:
             raise ValueError("Generated email must contain [SIMULATION_LINK] exactly once.")
+        html_body = html.escape(body).replace("\n","<br>\n")
 
-        body = body.replace(
+        body = html_body.replace(
             "[SIMULATION_LINK]",
             tracking_url,
         )
 
+        body += f"""
+        <img src="{open_tracking_url}"
+            width="1"
+            height="1"
+            alt=""
+            style="display:none;">
+        """
+
         db.commit()
 
         if dry_run:
-            print(f"[Dry-Run] Generated Email for {recipient}."
-                  f"Subject: {subject}",
-                  f"Body: {body}"
-                  "Email was not sent."
+            print(f"[Dry-Run] Generated Email for {recipient}.\n"
+                  f"Subject: {subject}\n",
+                  f"Body: {body}\n"
+                  "Email was not sent.\n"
             )
             result.status="COMPLETED"
             result.email_delivered=None
@@ -110,7 +121,8 @@ def run_email_simulation(
                 result.error_message=email_result["message"]
                 message=email_result["message"]
 
-        result.outcome="PENDING"
+        if result.status == "COMPLETED":
+            result.outcome="PENDING"
         result.completed_at=datetime.now(timezone.utc)
         result_status=result.status
         db.commit()

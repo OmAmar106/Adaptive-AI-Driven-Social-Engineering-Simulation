@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import update
 from sqlalchemy.orm import Session
-
 from backend.auth.database import get_db
 from backend.Executions.models import EmailTracking,EmployeeSimulationResult
+from backend.Executions.event_service import record_behavior_event
 from datetime import datetime,timezone
 
 router = APIRouter(tags=["Tracking"])
@@ -28,7 +28,13 @@ def track_email(token: str, db: Session = Depends(get_db)):
         result.link_clicked=True
         if result.clicked_at is None:
             result.clicked_at=datetime.now(timezone.utc)
+        record_behavior_event(
+            db=db,
+            result_id=result.result_id,
+            event_type="LINK_CLICKED",
+        )
         db.commit()
+        return {"message": "Tracking recorded successfully"}
 
     except Exception:
         db.rollback()
@@ -36,5 +42,3 @@ def track_email(token: str, db: Session = Depends(get_db)):
             status_code=500,
             detail="Could not record the click"
         )
-
-    raise HTTPException(status_code=404, detail="Tracking recorded")

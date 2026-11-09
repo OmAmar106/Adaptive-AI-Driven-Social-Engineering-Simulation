@@ -2,6 +2,7 @@ import os
 import re
 import smtplib
 import ssl
+from html import unescape
 from email.message import EmailMessage
 from email.utils import parseaddr
 
@@ -12,6 +13,12 @@ def validate_email(email):
     if address!=email.strip():
         return False
     return bool(re.fullmatch(r"[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",address))
+
+def html_to_text(value: str) -> str:
+    value = re.sub(r"(?i)<br\s*/?>", "\n", value)
+    value = re.sub(r"(?i)</(p|div)>", "\n", value)
+    value = re.sub(r"<[^>]+>", "", value)
+    return unescape(value).strip()
 
 def send_email(recipient, subject, body):
     smtp_host=os.getenv("SMTP_HOST")
@@ -46,7 +53,8 @@ def send_email(recipient, subject, body):
     message["From"]=sender_email
     message["To"]=recipient
     message["Subject"]=subject
-    message.set_content(body)
+    message.set_content(html_to_text(body))
+    message.add_alternative(body, subtype="html")
     context=ssl.create_default_context()
 
     with smtplib.SMTP(smtp_host, smtp_port, timeout=30) as server:

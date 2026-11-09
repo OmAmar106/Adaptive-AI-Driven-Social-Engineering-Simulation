@@ -1,8 +1,28 @@
+import secrets
+import string
 from datetime import datetime, timezone
 from uuid import uuid4
 from sqlalchemy import (String,Integer,DateTime,Boolean,ForeignKey,Text,UniqueConstraint,)
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.auth.database import Base
+
+
+def generate_tracking_token() -> str:
+    alphabet = string.ascii_letters + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(10))
+
+
+class EmailTracking(Base):
+    __tablename__ = "email_tracking"
+
+    email: Mapped[str] = mapped_column(String(254), primary_key=True)
+    token: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+        unique=True,
+        default=generate_tracking_token,
+    )
+    count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 class SimulationExecution(Base):
     __tablename__ = "simulation_executions"

@@ -19,8 +19,8 @@ class Base(DeclarativeBase):
 
 def init_db() -> None:
     from .models import User
-    from backend.Requests.models import SimulationRequest, RequestEmployee
-    from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult,)
+    from backend.Requests.models import (SimulationRequest, RequestEmployee,)
+    from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult, EmailTracking,)
 
     Base.metadata.create_all(bind=engine)
 

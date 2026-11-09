@@ -1,11 +1,14 @@
+import os
+from urllib.parse import urlparse
+from dotenv import load_dotenv
 from backend.Email.Simulation.Email_Generator import EmailGenerator
 from backend.Email.Simulation.Email_Sender import send_email
 from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
-from backend.Executions.models import (EmployeeSimulationResult, SimulationExecution)
+from backend.Executions.models import (EmployeeSimulationResult, EmailTracking)
 from backend.Jobs.execution_status import refresh_execution_status
-from backend.auth.models import User
-from backend.Requests.models import SimulationRequest,RequestEmployee
+
+load_dotenv()
 
 def run_email_simulation(
     result_id: str,
@@ -30,8 +33,8 @@ def run_email_simulation(
         result=db.get(EmployeeSimulationResult,result_id)
         if result is None:
             raise ValueError(f"EmployeeSimulationResult with id {result_id} not found.")
-        if result.status!="QUEUED":
-            raise ValueError(f"EmployeeSimulationResult with id {result_id} is not in QUEUED status. Current status: {result.status}")
+        if result.status not in ("QUEUED","ENQUEUED"):
+            raise ValueError(f"EmployeeSimulationResult with id {result_id} is not eligible for processing status. Current status: {result.status}")
 
         execution_id=result.execution_id
         result.status="RUNNING"
@@ -51,8 +54,42 @@ def run_email_simulation(
             generated_email["persuasion_technique"]
         )
 
+        tracking = (
+            db.query(EmailTracking)
+            .filter(EmailTracking.result_id==result_id)
+            .first()
+        )
+
+        if tracking is None:
+            tracking = EmailTracking(result_id=result_id)
+            db.add(tracking)
+            db.flush()
+
+        base_url=os.getenv("BACKEND_BASE_URL","").rstrip("/")
+
+        parsed_url=urlparse(base_url)
+
+        if(
+            parsed_url.scheme not in ("http","https") or not parsed_url.netloc
+        ):
+            raise ValueError("Invalid BACKEND_BASE_URL configuration")
+
+        tracking_url=f"{base_url}/track/{tracking.token}"
+
+        if body.count("[SIMULATION_LINK]")!=1:
+            raise ValueError("Generated email must contain [SIMULATION_LINK] exactly once.")
+
+        body = body.replace(
+            "[SIMULATION_LINK]",
+            tracking_url,
+        )
+
+        db.commit()
+
         if dry_run:
             print(f"[Dry-Run] Generated Email for {recipient}."
+                  f"Subject: {subject}",
+                  f"Body: {body}"
                   "Email was not sent."
             )
             result.status="COMPLETED"

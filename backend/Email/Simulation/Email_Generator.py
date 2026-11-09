@@ -58,7 +58,8 @@ class EmailGenerator:
                 Requirements:
                 - Use a fictional organization and scenario.
                 - Keep the email concise.
-                - Use a safe placeholder such as [SIMULATION_LINK].
+                - Include the exact placeholder [SIMULATION_LINK] exactly once in the email body.
+                - Do not generate or invent any URL.
                 - Never request passwords, OTPs or sensitive information.
                 - Do not impersonate real organizations.
                 - Do not include real login links.

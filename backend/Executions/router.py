@@ -14,8 +14,10 @@ from backend.Executions.schemas import (
     ExecutionResponse,
     EmployeeResultResponse,
 )
-from backend.Jobs.queue import simulation_queue
+from backend.Jobs.queue import simulation_queue,email_queue
 from backend.Jobs.execution_tasks import run_simulation_execution
+from backend.Jobs.email_tasks import run_email_simulation
+from backend.Jobs.execution_status import refresh_execution_status
 
 router = APIRouter(prefix="/executions", tags=["Executions"])
 
@@ -88,6 +90,10 @@ def launch_simulation(
             total_employees=len(employees),
             completed_count=0,
             failed_count=0,
+            scenario=payload.scenario,
+            persuasion_techinques=payload.persuasion_technique,
+            audience=payload.audience,
+            dry_run=payload.dry_run,
         )
 
         db.add(execution)
@@ -188,3 +194,129 @@ def get_employee_results(
         )
     ).all()
     return results
+
+@router.post("/{execution_id}/retry")
+def retry_execution(
+    execution_id: str,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    execution = db.get(SimulationExecution, execution_id)
+
+    if execution is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Execution not found.",
+        )
+
+    if execution.status in ("COMPLETED", "FAILED"):
+        raise HTTPException(
+            status_code=409,
+            detail="This execution is already finished.",
+        )
+
+    simulation_request = db.get(
+        SimulationRequest,
+        execution.request_id,
+    )
+
+    if (
+        simulation_request is None
+        or simulation_request.status != "APPROVED"
+        or not simulation_request.authorization_confirmed
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Request is not approved or authorized.",
+        )
+
+    if (
+        not execution.scenario
+        or not execution.persuasion_technique
+        or not execution.audience
+        or execution.dry_run is None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="Saved execution configuration is incomplete.",
+        )
+
+    # Select existing employee results and their email addresses.
+    rows = db.execute(
+        select(
+            EmployeeSimulationResult,
+            RequestEmployee.email,
+        )
+        .join(
+            RequestEmployee,
+            RequestEmployee.id
+            == EmployeeSimulationResult.employee_id,
+        )
+        .where(
+            EmployeeSimulationResult.execution_id == execution_id,
+            EmployeeSimulationResult.status.in_(["QUEUED", "FAILED"]),
+        )
+    ).all()
+
+    if not rows:
+        raise HTTPException(
+            status_code=409,
+            detail="No eligible employee results found for retry.",
+        )
+
+    for result, email in rows:
+        result.status = "ENQUEUED"
+        result.error_message = None
+        result.completed_at = None
+        result.email_delivered = None
+
+    execution.status = "RUNNING"
+    execution.completed_at = None
+    db.commit()
+
+    scheduled = 0
+
+    try:
+        for result, email in rows:
+            email_queue.enqueue(
+                run_email_simulation,
+                result.result_id,
+                email,
+                execution.scenario,
+                execution.persuasion_technique,
+                execution.audience,
+                execution.dry_run,
+                job_timeout=300,
+            )
+            scheduled += 1
+
+    except Exception as exc:
+        # Restore jobs that were not successfully queued.
+        db.rollback()
+
+        for result, email in rows[scheduled:]:
+            current = db.get(
+                EmployeeSimulationResult,
+                result.result_id,
+            )
+            if current and current.status == "ENQUEUED":
+                current.status = "QUEUED"
+
+        db.commit()
+
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                f"Could not enqueue all jobs. "
+                f"Successfully scheduled: {scheduled}. "
+                f"Error: {str(exc)}"
+            ),
+        )
+
+    return {
+        "success": True,
+        "execution_id": execution_id,
+        "scheduled_employees": scheduled,
+        "dry_run": execution.dry_run,
+        "message": "Existing employee jobs have been re-enqueued.",
+    }

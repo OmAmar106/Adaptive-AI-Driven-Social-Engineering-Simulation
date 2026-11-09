@@ -1,7 +1,8 @@
+import uuid
 import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
-from sqlalchemy import (String,Integer,DateTime,Boolean,ForeignKey,Text,UniqueConstraint,)
+from sqlalchemy import (String,Integer,DateTime,Boolean,ForeignKey,Text,UniqueConstraint,JSON,)
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.auth.database import Base
 
@@ -203,5 +204,37 @@ class EmployeeSimulationResult(Base):
 
     completed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),
+        nullable=True,
+    )
+
+class EmployeeBehaviorEvent(Base):
+    __tablename__ = "employee_behavior_events"
+
+    event_id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid.uuid4()),
+    )
+
+    result_id: Mapped[str] = mapped_column(
+        String,
+        ForeignKey("employee_simulation_results.result_id"),
+        nullable=False,
+        index=True,
+    )
+
+    event_type: Mapped[str] = mapped_column(
+        String(50),
+        nullable=False,
+    )
+
+    occurred_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    event_metadata: Mapped[dict | None] = mapped_column(
+        JSON,
         nullable=True,
     )

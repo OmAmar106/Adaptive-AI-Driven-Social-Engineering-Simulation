@@ -35,11 +35,12 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
 
     user = User(
         user_id=payload.user_id,
-        user_type=payload.user_type,
+        user_type="user",
         password_hash=hash_password(payload.password),
     )
     db.add(user)
     db.commit()
+    db.refresh(user)
     return UserResponse(user_id=user.user_id, user_type=user.user_type)
 
 

@@ -8,7 +8,6 @@ UserType = Literal["admin", "user"]
 class RegisterRequest(BaseModel):
     user_id: str = Field(min_length=1)
     password: str = Field(min_length=8)
-    user_type: Literal["user","admin"]="user"
 
 class LoginRequest(BaseModel):
     user_id: str

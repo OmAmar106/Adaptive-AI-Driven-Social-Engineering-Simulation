@@ -38,7 +38,10 @@ def refresh_execution_status(db, execution_id: str):
     terminal_count = completed + failed
 
     if terminal_count == execution.total_employees:
-        execution.status = "COMPLETED"
+        if failed == 0:
+            execution.status = "COMPLETED"
+        else:
+            execution.status = "FAILED"
         execution.completed_at = datetime.now(timezone.utc)
 
     db.commit()

@@ -93,7 +93,7 @@ def launch_simulation(
             completed_count=0,
             failed_count=0,
             scenario=payload.scenario,
-            persuasion_techinques=payload.persuasion_technique,
+            persuasion_technique=payload.persuasion_technique,
             audience=payload.audience,
             dry_run=payload.dry_run,
         )
@@ -118,6 +118,7 @@ def launch_simulation(
 
     except Exception:
         db.rollback()
+        # print(f"ERROR creating simulation execution records: {exc!r}")
         raise HTTPException(
             status_code=500,
             detail="Could not create simulation execution records.",

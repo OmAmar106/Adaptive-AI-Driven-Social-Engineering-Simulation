@@ -71,3 +71,26 @@ async def create_simulation_request(
         )
     finally:
         await file.close()
+
+@router.get(
+    "/my",
+    response_model=list[SimulationRequestResponse],
+)
+def get_my_simulation_requests(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.user_type != "user":
+        raise HTTPException(
+            status_code=403,
+            detail="Only company users can view their simulation requests.",
+        )
+
+    requests = (
+        db.query(SimulationRequest)
+        .filter(SimulationRequest.requested_by == current_user.user_id)
+        .order_by(SimulationRequest.created_at.desc())
+        .all()
+    )
+
+    return requests

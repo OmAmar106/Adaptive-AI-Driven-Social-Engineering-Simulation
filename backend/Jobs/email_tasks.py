@@ -139,14 +139,14 @@ def run_email_simulation(
     finally:
         db.close()
 
-    try:
-        refresh_db=SessionLocal()
-        try:
-            refresh_execution_status(refresh_db,execution_id)
-        finally:
-            refresh_db.close()
-    except Exception as error:
-        print(f"Could not referesh execution status for "f"{execution_id}:{error}")
+        if execution_id is not None:
+            refresh_db = SessionLocal()
+            try:
+                refresh_execution_status(refresh_db,execution_id)
+            except Exception as error:
+                print(f"Could not refresh execution status "f"for {execution_id}: {error}")
+            finally:
+                refresh_db.close()
     return {
         "success":result_status=="COMPLETED",
         "dry_run":dry_run,

@@ -1,5 +1,5 @@
 import json
-from Models.AI_model import AIModel
+from backend.Models.AI_model import AIModel
 
 EMAIL_SCHEMA = {
     "type": "json_schema",

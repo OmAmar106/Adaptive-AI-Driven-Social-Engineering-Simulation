@@ -7,6 +7,7 @@ from backend.Executions.models import (
 from backend.Jobs.queue import email_queue
 from backend.Jobs.email_tasks import run_email_simulation
 from backend.Requests.models import RequestEmployee, SimulationRequest
+from backend.Jobs.execution_status import refresh_execution_status
 
 def run_simulation_execution(
     execution_id: str,
@@ -23,6 +24,7 @@ def run_simulation_execution(
     db = SessionLocal()
     queued_count=0
     execution_started=False
+    enqueued_results_ids=set()
 
     try:
         execution = db.get(SimulationExecution, execution_id)
@@ -64,7 +66,7 @@ def run_simulation_execution(
         execution.status = "RUNNING"
         execution.started_at = datetime.now(timezone.utc)
         db.commit()
-        execution_started=True  
+        execution_started=True
 
         for employee, result in employees:
             email_queue.enqueue(
@@ -77,25 +79,51 @@ def run_simulation_execution(
                 dry_run,
                 job_timeout=300,
             )
-
+            enqueued_results_ids.add(result.result_id)
             queued_count += 1
 
-        return {
-            "success": True,
-            "execution_id": execution_id,
-            "scheduled_employees": queued_count,
-            "dry_run":dry_run,
-        }
-
-    except Exception:
+    except Exception as ex:
         db.rollback()
+
         execution = db.get(SimulationExecution, execution_id)
-        if execution is not None and queued_count==0:
-            if execution.status=="QUEUED" or (execution_started and execution.status=="RUNNING"):
-                execution.status="FAILED"
-                execution.completed_at=datetime.now(timezone.utc)
+
+        if execution is not None:
+            if execution_started or execution.status == "QUEUED":
+                results = (
+                    db.query(EmployeeSimulationResult)
+                    .filter(
+                        EmployeeSimulationResult.execution_id == execution_id,
+                        EmployeeSimulationResult.status == "QUEUED",
+                    )
+                    .all()
+                )
+
+                for result in results:
+                    if result.result_id in enqueued_results_ids:
+                        continue
+                    result.status = "FAILED"
+                    result.error_message = (
+                        f"Email Job could not be queued: {ex}"
+                    )
+                    result.completed_at = datetime.now(timezone.utc)
+
+                if execution.status == "QUEUED":
+                    execution.status = "FAILED"
+                    execution.completed_at = datetime.now(timezone.utc)
+
                 db.commit()
+
+                if execution_started:
+                    refresh_execution_status(db, execution_id)
+
         raise
 
     finally:
         db.close()
+
+    return {
+        "success": True,
+        "execution_id": execution_id,
+        "scheduled_employees": queued_count,
+        "dry_run": dry_run,
+    }

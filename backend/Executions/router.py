@@ -160,6 +160,25 @@ def launch_simulation(
     return execution
 
 @router.get(
+    "/",
+    response_model=list[ExecutionResponse],
+)
+def get_all_executions(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    executions = db.scalars(
+        select(SimulationExecution)
+        .order_by(SimulationExecution.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+    ).all()
+
+    return executions
+
+@router.get(
     "/{execution_id}",
     response_model=ExecutionResponse,
 )

@@ -15,7 +15,7 @@ def refresh_execution_status(db, execution_id: str):
     if execution is None:
         return
 
-    if execution.status in ("COMPLETED","FAILED"):
+    if execution.status == "COMPLETED":
         return
 
     counts = (

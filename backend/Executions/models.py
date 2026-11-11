@@ -109,6 +109,20 @@ class SimulationExecution(Base):
         nullable=True,
     )
 
+    generated_subject: Mapped[str | None] = mapped_column(
+        String(200),
+        nullable=True,
+    )
+
+    generated_body: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    generated_persuasion_technique: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
 
 class EmployeeSimulationResult(Base):
     __tablename__ = "employee_simulation_results"

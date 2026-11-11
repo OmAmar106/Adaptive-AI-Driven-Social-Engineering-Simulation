@@ -302,7 +302,7 @@ def retry_execution(
             detail="Execution not found.",
         )
 
-    if execution.status in ("COMPLETED", "FAILED"):
+    if execution.status == "COMPLETED":
         raise HTTPException(
             status_code=409,
             detail="This execution is already finished.",
@@ -375,9 +375,6 @@ def retry_execution(
                 run_email_simulation,
                 result.result_id,
                 email,
-                execution.scenario,
-                execution.persuasion_technique,
-                execution.audience,
                 execution.dry_run,
                 job_timeout=300,
             )

@@ -1,11 +1,10 @@
 import os
 from urllib.parse import urlparse
 from dotenv import load_dotenv
-from backend.Email.Simulation.Email_Generator import EmailGenerator
 from backend.Email.Simulation.Email_Sender import send_email
 from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
-from backend.Executions.models import (EmployeeSimulationResult, EmailTracking)
+from backend.Executions.models import (EmployeeSimulationResult, EmailTracking, SimulationExecution)
 from backend.Jobs.execution_status import refresh_execution_status
 import html
 
@@ -14,9 +13,6 @@ load_dotenv()
 def run_email_simulation(
     result_id: str,
     recipient: str,
-    scenario: str,
-    persuasion_technique: str,
-    audience: str = "employees",
     dry_run: bool = True,
 ):
     """
@@ -38,31 +34,32 @@ def run_email_simulation(
             raise ValueError(f"EmployeeSimulationResult with id {result_id} is not eligible for processing status. Current status: {result.status}")
 
         execution_id=result.execution_id
+        execution=db.get(SimulationExecution,execution_id)
+        if execution is None:
+            raise ValueError(
+                f"SimulationExecution with id {execution_id} not found."
+            )
+        subject=execution.generated_subject
+        original_body=execution.generated_body
+        generated_technique=execution.generated_persuasion_technique
+
+        if not subject or not original_body or not generated_technique:
+            raise ValueError(
+                "Campaign email has not been generated or persisted."
+            )
+        if original_body.count("[SIMULATION_LINK]")!=1:
+            raise ValueError(
+                "Stored email must contain [SIMULATION_LINK] exactly once."
+            )
         result.status="RUNNING"
         db.commit()
         base_url=os.getenv("BACKEND_BASE_URL","").rstrip("/")
-
         parsed_url=urlparse(base_url)
 
         if(
             parsed_url.scheme not in ("http","https") or not parsed_url.netloc
         ):
             raise ValueError("Invalid BACKEND_BASE_URL configuration")
-
-        generator = EmailGenerator()
-
-        generated_email = generator.generate_email(
-            scenario=scenario,
-            persuasion_technique=persuasion_technique,
-            audience=audience,
-        )
-
-        subject = generated_email["subject"]
-        body = generated_email["body"]
-
-        result.persuasion_technique = (
-            generated_email["persuasion_technique"]
-        )
 
         tracking = (
             db.query(EmailTracking)
@@ -77,10 +74,7 @@ def run_email_simulation(
 
         tracking_url=f"{base_url}/track/{tracking.token}"
         open_tracking_url=f"{base_url}/open/{tracking.token}"
-
-        if body.count("[SIMULATION_LINK]")!=1:
-            raise ValueError("Generated email must contain [SIMULATION_LINK] exactly once.")
-        html_body = html.escape(body).replace("\n","<br>\n")
+        html_body = html.escape(original_body).replace("\n","<br>\n")
 
         body = html_body.replace(
             "[SIMULATION_LINK]",
@@ -94,6 +88,7 @@ def run_email_simulation(
             alt=""
             style="display:none;">
         """
+        result.persuasion_technique = generated_technique
 
         db.commit()
 

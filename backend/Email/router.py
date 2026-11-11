@@ -24,14 +24,14 @@ def track_email(token: str, db: Session = Depends(get_db)):
 
     try:
         tracking.count+=1
-        result.link_clicked=True
-        if result.clicked_at is None:
+        if not result.link_clicked:
+            result.link_clicked=True
             result.clicked_at=datetime.now(timezone.utc)
-        record_behavior_event(
-            db=db,
-            result_id=result.result_id,
-            event_type="LINK_CLICKED",
-        )
+            record_behavior_event(
+                db=db,
+                result_id=result.result_id,
+                event_type="LINK_CLICKED",
+            )
         db.commit()
         return {"message": "Tracking recorded successfully"}
 

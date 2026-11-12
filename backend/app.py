@@ -13,6 +13,7 @@ try:
     from .Email.router import router as tracking_router
     from .Email.open_tracking import router as open_tracking_router
     from .Executions.employee_router import router as employee_router
+    from .Employees.router import router as employees_router
 except ImportError:
     from backend.auth.database import init_db
     from backend.Employees.models import CompanyEmployee
@@ -25,6 +26,7 @@ except ImportError:
     from backend.Email.router import router as tracking_router
     from backend.Email.open_tracking import router as open_tracking_router
     from backend.Executions.employee_router import router as employee_router
+    from backend.Employees.router import router as employees_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -43,3 +45,4 @@ app.include_router(executions_router)
 app.include_router(tracking_router)
 app.include_router(open_tracking_router)
 app.include_router(employee_router)
+app.include_router(employees_router)

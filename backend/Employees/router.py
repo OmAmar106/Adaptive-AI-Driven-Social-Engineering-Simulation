@@ -1,0 +1,53 @@
+from fastapi import APIRouter, Depends, Query, HTTPException
+from sqlalchemy.orm import Session
+from backend.auth.database import get_db
+from backend.auth.router import get_current_user
+from backend.Employees.service import (list_company_employees, get_employee_report)
+from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse)
+
+router = APIRouter(prefix="/employees",tags=["Employees"],)
+
+@router.get("/", response_model=EmployeeListResponse)
+def get_company_employees(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    total, employees = list_company_employees(
+        db=db,
+        company_user_id=current_user.user_id,
+        skip=skip,
+        limit=limit,
+    )
+
+    return EmployeeListResponse(
+        total=total,
+        employees=[
+            EmployeeListItem(
+                employee_id=employee.employee_id,
+                name=employee.name,
+                email=employee.email,
+                total_simulations=employee.total_simulations,
+            )
+            for employee in employees
+        ],
+    )
+
+@router.get("/{employee_id}/report", response_model=EmployeeReportResponse)
+def get_employee_individual_report(
+    employee_id: str,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    report = get_employee_report(
+        db=db,
+        company_user_id=current_user.user_id,
+        employee_id=employee_id,
+    )
+    if report is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found",
+        )
+    return report

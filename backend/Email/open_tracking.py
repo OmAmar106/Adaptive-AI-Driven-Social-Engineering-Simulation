@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Response, HTTPException
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
+from backend.Executions.outcome_service import update_employee_outcome
 from backend.Executions.models import (
     EmailTracking,
     EmployeeSimulationResult,
@@ -47,7 +48,8 @@ def track_email_open(
                 result_id=result.result_id,
                 event_type="EMAIL_OPENED",
             )
-            db.commit()
+        update_employee_outcome(result)
+        db.commit()
 
     except Exception:
         db.rollback()

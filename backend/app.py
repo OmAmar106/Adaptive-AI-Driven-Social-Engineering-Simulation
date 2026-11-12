@@ -3,6 +3,7 @@ from fastapi import FastAPI
 
 try:
     from .auth.database import init_db
+    from .Employees.models import CompanyEmployee
     from .auth.router import router as auth_router
     from .Requests.router import router as requests_router
     from .Redis.redis_client import redis_client
@@ -11,8 +12,10 @@ try:
     from .Executions.router import router as executions_router
     from .Email.router import router as tracking_router
     from .Email.open_tracking import router as open_tracking_router
+    from .Executions.employee_router import router as employee_router
 except ImportError:
     from backend.auth.database import init_db
+    from backend.Employees.models import CompanyEmployee
     from backend.auth.router import router as auth_router
     from backend.Requests.router import router as requests_router
     from backend.Redis.redis_client import redis_client
@@ -21,6 +24,7 @@ except ImportError:
     from backend.Executions.router import router as executions_router
     from backend.Email.router import router as tracking_router
     from backend.Email.open_tracking import router as open_tracking_router
+    from backend.Executions.employee_router import router as employee_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -38,3 +42,4 @@ app.include_router(admin_router)
 app.include_router(executions_router)
 app.include_router(tracking_router)
 app.include_router(open_tracking_router)
+app.include_router(employee_router)

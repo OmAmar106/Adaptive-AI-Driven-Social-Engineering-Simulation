@@ -24,6 +24,7 @@ class Base(DeclarativeBase):
 
 def init_db() -> None:
     from .models import User
+    from backend.Employees.models import CompanyEmployee
     from backend.Requests.models import (SimulationRequest, RequestEmployee,)
     from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult, EmailTracking, EmployeeBehaviorEvent)
 

@@ -50,6 +50,12 @@ class RequestEmployee(Base):
         nullable=False,
         index=True,
     )
+    company_employee_id:Mapped[str|None]=mapped_column(
+        String,
+        ForeignKey("company_employees.employee_id"),
+        nullable=True,
+        index=True,
+    )
     employee_id:Mapped[str]=mapped_column(String(100),nullable=False)
     name:Mapped[str]=mapped_column(String(150),nullable=False)
     email:Mapped[str]=mapped_column(String(254),nullable=False)

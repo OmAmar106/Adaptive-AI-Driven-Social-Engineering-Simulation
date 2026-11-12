@@ -5,6 +5,7 @@ from backend.auth.router import get_current_user
 from backend.Requests.models import SimulationRequest, RequestEmployee
 from backend.Requests.schema import SimulationRequestResponse
 from backend.Utils.csv_validator import validate_employee_csv
+from backend.Employees.models import CompanyEmployee
 
 router = APIRouter(prefix="/requests", tags=["Simulation Requests"])
 @router.post(
@@ -51,14 +52,38 @@ async def create_simulation_request(
         db.add(request)
         db.flush()
 
-        employee_records=[
-            RequestEmployee(
+        employee_records=[]
+
+        for employee in employees:
+            company_employee = (
+                db.query(CompanyEmployee)
+                .filter(
+                    CompanyEmployee.company_user_id == current_user.user_id,
+                    CompanyEmployee.normalized_email == employee["email"],
+                )
+                .first()
+            )
+            if company_employee is None:
+                company_employee = CompanyEmployee(
+                    company_user_id=current_user.user_id,
+                    name=employee["name"],
+                    normalized_email=employee["email"],
+                )
+                db.add(company_employee)
+                db.flush()
+            else:
+                company_employee.name=employee["name"]
+
+            employee_record = RequestEmployee(
                 request_id=request.request_id,
+                company_employee_id=company_employee.employee_id,
                 **employee,
             )
-            for employee in employees
-        ]
+
+            employee_records.append(employee_record)
+
         db.add_all(employee_records)
+
         db.commit()
         db.refresh(request)
         return request

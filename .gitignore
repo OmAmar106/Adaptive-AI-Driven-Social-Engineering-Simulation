@@ -32,5 +32,6 @@ __pycache__/
 # SQLite databases
 *.db
 
-check.py
+/backend/check.py
 .venv
+/Test

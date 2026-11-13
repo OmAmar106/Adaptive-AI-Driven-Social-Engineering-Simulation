@@ -58,6 +58,11 @@ class EmailGenerator:
                 Requirements:
                 - Use a fictional organization and scenario.
                 - Keep the email concise.
+                - Address the recipient using the exact placeholder {{employee_name}}.
+                - Include {{employee_name}} exactly once in the email body.
+                - Place it naturally in the greeting, for example:
+                Hello {{employee_name}},
+                - Preserve the placeholder exactly as written.
                 - Include the exact placeholder [SIMULATION_LINK] exactly once in the email body.
                 - Do not generate or invent any URL.
                 - Never request passwords, OTPs or sensitive information.
@@ -99,8 +104,14 @@ class EmailGenerator:
             if not isinstance(data[field],str) or not data[field].strip():
                 raise ValueError(f"Missing or invalid field: {field}")
 
+        body = data["body"].strip()
+        if body.count("{{employee_name}}") != 1:
+            raise ValueError("Generated email must contain {{employee_name}} exactly once.")
+        if body.count("[SIMULATION_LINK]") != 1:
+            raise ValueError("Generated email must contain [SIMULATION_LINK] exactly once.")
+
         return{
             "subject":data["subject"].strip(),
-            "body":data["body"].strip(),
+            "body":body,
             "persuasion_technique":data["persuasion_technique"].strip()
         }

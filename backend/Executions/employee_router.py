@@ -117,3 +117,58 @@ def record_training_view(
             status_code=500,
             detail="Could not record training interaction.",
         )
+
+@router.post("/submit/{token}")
+def record_simulated_submission(
+    token: str,
+    db: Session = Depends(get_db),
+):
+    tracking = (
+        db.query(EmailTracking)
+        .filter(EmailTracking.token == token)
+        .with_for_update()
+        .first()
+    )
+
+    if tracking is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Invalid or expired submission link.",
+        )
+
+    result = db.get(
+        EmployeeSimulationResult,
+        tracking.result_id,
+    )
+
+    if result is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Simulation result not found.",
+        )
+
+    try:
+        if not result.simulated_data_submitted:
+            result.simulated_data_submitted = True
+
+            record_behavior_event(
+                db=db,
+                result_id=result.result_id,
+                event_type="SIMULATED_DATA_SUBMITTED",
+            )
+
+        update_employee_outcome(result)
+        db.commit()
+
+        return {
+            "success": True,
+            "message": "Simulated submission recorded successfully.",
+            "outcome": result.outcome,
+        }
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not record simulated submission.",
+        )

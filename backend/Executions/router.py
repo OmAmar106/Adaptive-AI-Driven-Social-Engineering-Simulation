@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.auth.router import require_admin
@@ -13,6 +13,7 @@ from backend.Executions.models import (
 from backend.Executions.schemas import (
     ExecutionLaunchRequest,
     ExecutionResponse,
+    ExecutionListResponse,
     EmployeeResultResponse,
 )
 from backend.Jobs.queue import simulation_queue,email_queue
@@ -161,22 +162,47 @@ def launch_simulation(
 
 @router.get(
     "/",
-    response_model=list[ExecutionResponse],
+    response_model=ExecutionListResponse,
 )
 def get_all_executions(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
+    execution_status: str | None = Query(default=None, alias="status"),
+    request_id: str | None = Query(default=None),
     admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
+    allowed_statuses = {"QUEUED", "RUNNING", "COMPLETED", "FAILED"}
+    filters = []
+    if execution_status:
+        execution_status = execution_status.upper()
+        if execution_status not in allowed_statuses:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid status. Allowed values: {sorted(allowed_statuses)}",
+            )
+        filters.append(
+            SimulationExecution.status == execution_status
+        )
+    if request_id:
+        filters.append(
+            SimulationExecution.request_id == request_id
+        )
+    total = db.scalar(
+        select(func.count(SimulationExecution.execution_id))
+        .where(*filters)
+    ) or 0
     executions = db.scalars(
         select(SimulationExecution)
+        .where(*filters)
         .order_by(SimulationExecution.created_at.desc())
         .offset(skip)
         .limit(limit)
     ).all()
-
-    return executions
+    return {
+        "total": total,
+        "executions": executions,
+    }
 
 @router.get(
     "/{execution_id}",

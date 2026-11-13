@@ -39,3 +39,7 @@ class EmployeeResultResponse(BaseModel):
     reported_at: datetime | None
     completed_at: datetime | None
     model_config = ConfigDict(from_attributes=True)
+
+class ExecutionListResponse(BaseModel):
+    total: int
+    executions: list[ExecutionResponse]

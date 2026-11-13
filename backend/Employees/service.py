@@ -1,4 +1,4 @@
-from sqlalchemy import func
+from sqlalchemy import func, case
 from sqlalchemy.orm import Session
 from backend.Employees.models import CompanyEmployee
 from backend.Requests.models import RequestEmployee
@@ -190,4 +190,168 @@ def get_employee_report(
             "training_interactions": training_interactions,
         },
         "history": history,
+    }
+
+def get_company_analytics(
+    db: Session,
+    company_user_id: str,
+):
+    total_employees = (
+        db.query(func.count(CompanyEmployee.employee_id))
+        .filter(
+            CompanyEmployee.company_user_id == company_user_id
+        )
+        .scalar()
+        or 0
+    )
+
+    analytics = (
+        db.query(
+            func.count(
+                EmployeeSimulationResult.result_id
+            ).label("total_simulations"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.status == "COMPLETED", 1),
+                    else_=0,
+                )
+            ).label("completed"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.status == "FAILED", 1),
+                    else_=0,
+                )
+            ).label("failed"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.email_opened.is_(True), 1),
+                    else_=0,
+                )
+            ).label("email_opens"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.link_clicked.is_(True), 1),
+                    else_=0,
+                )
+            ).label("link_clicks"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.reported_phishing.is_(True), 1),
+                    else_=0,
+                )
+            ).label("phishing_reports"),
+
+            func.sum(
+                case(
+                    (
+                        EmployeeSimulationResult.simulated_data_submitted.is_(True),
+                        1,
+                    ),
+                    else_=0,
+                )
+            ).label("simulated_submissions"),
+        )
+        .select_from(CompanyEmployee)
+        .join(
+            RequestEmployee,
+            RequestEmployee.company_employee_id
+            == CompanyEmployee.employee_id,
+        )
+        .join(
+            SimulationExecution,
+            (
+                SimulationExecution.request_id
+                == RequestEmployee.request_id
+            )
+            & (SimulationExecution.dry_run.is_(False)),
+        )
+        .join(
+            EmployeeSimulationResult,
+            (
+                EmployeeSimulationResult.execution_id
+                == SimulationExecution.execution_id
+            )
+            & (
+                EmployeeSimulationResult.employee_id
+                == RequestEmployee.id
+            ),
+        )
+        .filter(
+            CompanyEmployee.company_user_id == company_user_id
+        )
+        .one()
+    )
+
+    total_simulations = analytics.total_simulations or 0
+    completed = analytics.completed or 0
+    failed = analytics.failed or 0
+
+    pending = total_simulations - completed - failed
+
+    # Count unique simulation results that had a training interaction.
+    eligible_results = (
+        db.query(
+            EmployeeSimulationResult.result_id.label("result_id")
+        )
+        .join(
+            SimulationExecution,
+            EmployeeSimulationResult.execution_id
+            == SimulationExecution.execution_id,
+        )
+        .join(
+            RequestEmployee,
+            EmployeeSimulationResult.employee_id
+            == RequestEmployee.id,
+        )
+        .join(
+            CompanyEmployee,
+            RequestEmployee.company_employee_id
+            == CompanyEmployee.employee_id,
+        )
+        .filter(
+            CompanyEmployee.company_user_id == company_user_id,
+            RequestEmployee.request_id == SimulationExecution.request_id,
+            SimulationExecution.dry_run.is_(False),
+        )
+        .subquery()
+    )
+
+    training_interactions = (
+        db.query(
+            func.count(
+                func.distinct(EmployeeBehaviorEvent.result_id)
+            )
+        )
+        .join(
+            eligible_results,
+            EmployeeBehaviorEvent.result_id
+            == eligible_results.c.result_id,
+        )
+        .filter(
+            EmployeeBehaviorEvent.event_type == "TRAINING_VIEWED"
+        )
+        .scalar()
+        or 0
+    )
+
+    return {
+        "summary": {
+            "total_employees": total_employees,
+            "total_simulations": total_simulations,
+            "completed": completed,
+            "failed": failed,
+            "pending": pending,
+        },
+        "behavior": {
+            "email_opens": analytics.email_opens or 0,
+            "link_clicks": analytics.link_clicks or 0,
+            "phishing_reports": analytics.phishing_reports or 0,
+            "simulated_submissions": analytics.simulated_submissions or 0,
+            "training_interactions": training_interactions,
+        },
     }

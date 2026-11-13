@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.auth.router import get_current_user
-from backend.Employees.service import (list_company_employees, get_employee_report)
-from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse)
+from backend.Employees.service import (list_company_employees, get_employee_report, get_company_analytics)
+from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse,CompanyAnalyticsResponse)
 
 router = APIRouter(prefix="/employees",tags=["Employees"],)
 
@@ -32,6 +32,16 @@ def get_company_employees(
             )
             for employee in employees
         ],
+    )
+
+@router.get("/analytics", response_model=CompanyAnalyticsResponse)
+def get_company_dashboard_analytics(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return get_company_analytics(
+        db=db,
+        company_user_id=current_user.user_id,
     )
 
 @router.get("/{employee_id}/report", response_model=EmployeeReportResponse)

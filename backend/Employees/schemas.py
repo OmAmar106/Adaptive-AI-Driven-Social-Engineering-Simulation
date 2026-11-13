@@ -48,3 +48,23 @@ class EmployeeReportResponse(BaseModel):
     summary: EmployeeReportSummary
     behavior: EmployeeBehaviorSummary
     history: list[EmployeeSimulationHistoryItem]
+
+class CompanyAnalyticsSummary(BaseModel):
+    total_employees: int
+    total_simulations: int
+    completed: int
+    failed: int
+    pending: int
+
+
+class CompanyAnalyticsBehavior(BaseModel):
+    email_opens: int
+    link_clicks: int
+    phishing_reports: int
+    simulated_submissions: int
+    training_interactions: int
+
+
+class CompanyAnalyticsResponse(BaseModel):
+    summary: CompanyAnalyticsSummary
+    behavior: CompanyAnalyticsBehavior

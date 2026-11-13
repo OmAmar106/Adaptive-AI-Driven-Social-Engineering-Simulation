@@ -109,6 +109,12 @@ class SimulationExecution(Base):
         nullable=True,
     )
 
+    assessment_mode: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
     generated_subject: Mapped[str | None] = mapped_column(
         String(200),
         nullable=True,
@@ -206,6 +212,28 @@ class EmployeeSimulationResult(Base):
         nullable=True,
     )
 
+    selected_scenario: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    selected_persuasion_technique: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True,
+    )
+
+    selection_reason: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    email_template_id: Mapped[str | None] = mapped_column(
+        String,
+        ForeignKey("simulation_email_templates.template_id"),
+        nullable=True,
+        index=True,
+    )
+
     error_message: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
@@ -256,4 +284,54 @@ class EmployeeBehaviorEvent(Base):
     event_metadata: Mapped[dict | None] = mapped_column(
         JSON,
         nullable=True,
+    )
+
+class SimulationEmailTemplate(Base):
+    __tablename__ = "simulation_email_templates"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "execution_id",
+            "persuasion_technique",
+            name="uq_execution_template_technique",
+        ),
+    )
+
+    template_id: Mapped[str] = mapped_column(
+        String,
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
+
+    execution_id: Mapped[str] = mapped_column(
+        String,
+        ForeignKey("simulation_executions.execution_id"),
+        nullable=False,
+        index=True,
+    )
+
+    scenario: Mapped[str] = mapped_column(
+        String(500),
+        nullable=False,
+    )
+
+    persuasion_technique: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+    )
+
+    subject: Mapped[str] = mapped_column(
+        String(200),
+        nullable=False,
+    )
+
+    body: Mapped[str] = mapped_column(
+        Text,
+        nullable=False,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
     )

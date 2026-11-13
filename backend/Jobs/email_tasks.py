@@ -4,8 +4,9 @@ from dotenv import load_dotenv
 from backend.Email.Simulation.Email_Sender import send_email
 from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
-from backend.Executions.models import (EmployeeSimulationResult, EmailTracking, SimulationExecution)
+from backend.Executions.models import (EmployeeSimulationResult, EmailTracking, SimulationExecution, SimulationEmailTemplate)
 from backend.Jobs.execution_status import refresh_execution_status
+from backend.Requests.models import RequestEmployee
 import html
 
 load_dotenv()
@@ -39,14 +40,41 @@ def run_email_simulation(
             raise ValueError(
                 f"SimulationExecution with id {execution_id} not found."
             )
-        subject=execution.generated_subject
-        original_body=execution.generated_body
-        generated_technique=execution.generated_persuasion_technique
-
-        if not subject or not original_body or not generated_technique:
-            raise ValueError(
-                "Campaign email has not been generated or persisted."
+        employee = db.get(RequestEmployee, result.employee_id)
+        if employee is None:
+            raise ValueError("Employee record not found.")
+        if result.email_template_id:
+            template = db.get(
+                SimulationEmailTemplate,
+                result.email_template_id,
             )
+            if template is None:
+                raise ValueError("Assigned email template not found.")
+            if template.execution_id != execution_id:
+                raise ValueError("Email template does not belong to this execution.")
+            subject = template.subject
+            original_body = template.body
+            generated_technique = template.persuasion_technique
+        else:
+            subject = execution.generated_subject
+            original_body = execution.generated_body
+            generated_technique = execution.generated_persuasion_technique
+        if not subject or not original_body or not generated_technique:
+            raise ValueError("Assigned email template is incomplete.")
+        if original_body.count("[SIMULATION_LINK]") != 1:
+            raise ValueError(
+                "Stored email must contain [SIMULATION_LINK] exactly once."
+            )
+
+        if result.email_template_id and original_body.count("{{employee_name}}") != 1:
+            raise ValueError(
+                "Assessment email must contain {{employee_name}} exactly once."
+            )
+
+        original_body = original_body.replace(
+            "{{employee_name}}",
+            employee.name,
+        )
         if original_body.count("[SIMULATION_LINK]")!=1:
             raise ValueError(
                 "Stored email must contain [SIMULATION_LINK] exactly once."

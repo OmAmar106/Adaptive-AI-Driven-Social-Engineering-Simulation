@@ -90,6 +90,7 @@ def launch_simulation(
         execution = SimulationExecution(
             request_id=request_id,
             status="QUEUED",
+            assessment_mode=True,
             total_employees=len(employees),
             completed_count=0,
             failed_count=0,
@@ -328,10 +329,10 @@ def retry_execution(
             detail="Execution not found.",
         )
 
-    if execution.status == "COMPLETED":
+    if execution.status != "FAILED":
         raise HTTPException(
             status_code=409,
-            detail="This execution is already finished.",
+            detail="Only failed executions can be retried.",
         )
 
     simulation_request = db.get(
@@ -359,8 +360,6 @@ def retry_execution(
             status_code=409,
             detail="Saved execution configuration is incomplete.",
         )
-
-    # Select existing employee results and their email addresses.
     rows = db.execute(
         select(
             EmployeeSimulationResult,
@@ -373,17 +372,147 @@ def retry_execution(
         )
         .where(
             EmployeeSimulationResult.execution_id == execution_id,
-            EmployeeSimulationResult.status.in_(["QUEUED", "FAILED"]),
         )
     ).all()
 
     if not rows:
         raise HTTPException(
             status_code=409,
-            detail="No eligible employee results found for retry.",
+            detail="No employee results found for retry.",
+        )
+    is_assessment = execution.assessment_mode
+
+    if is_assessment:
+        from backend.Executions.models import SimulationEmailTemplate
+
+        templates = (
+            db.query(SimulationEmailTemplate)
+            .filter(
+                SimulationEmailTemplate.execution_id == execution_id
+            )
+            .all()
         )
 
-    for result, email in rows:
+        failed_rows = [
+            (result, email)
+            for result, email in rows
+            if result.status == "FAILED"
+        ]
+
+        if not failed_rows:
+            raise HTTPException(
+                status_code=409,
+                detail="No failed employee results found for retry.",
+            )
+        if not templates:
+            if any(
+                result.email_template_id
+                for result, _ in rows
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Assessment template assignments are inconsistent.",
+                )
+            if any(result.status != "FAILED" for result, _ in rows):
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "Assessment templates cannot be regenerated because "
+                        "not all employee results have failed."
+                    ),
+                )
+
+            for result, _ in rows:
+                if result.status == "FAILED":
+                    result.status = "QUEUED"
+                    result.error_message = None
+                    result.completed_at = None
+                    result.email_delivered = None
+
+            execution.status = "QUEUED"
+            execution.completed_at = None
+            execution.completed_count = 0
+            execution.failed_count = 0
+
+            db.commit()
+
+            try:
+                job = simulation_queue.enqueue(
+                    run_simulation_execution,
+                    execution.execution_id,
+                    execution.scenario,
+                    execution.persuasion_technique,
+                    execution.audience,
+                    execution.dry_run,
+                    job_timeout=300,
+                )
+                execution.rq_job_id = job.id
+                db.commit()
+
+            except Exception as exc:
+                db.rollback()
+                current_execution = db.get(
+                    SimulationExecution,
+                    execution_id,
+                )
+                if current_execution:
+                    current_execution.status = "FAILED"
+                    current_execution.completed_at = datetime.now(
+                        timezone.utc
+                    )
+                    for result, _ in rows:
+                        current_result = db.get(
+                            EmployeeSimulationResult,
+                            result.result_id,
+                        )
+                        if current_result and current_result.status == "QUEUED":
+                            current_result.status = "FAILED"
+                            current_result.error_message = (
+                                f"Could not requeue assessment: {exc}"
+                            )
+                            current_result.completed_at = datetime.now(
+                                timezone.utc
+                            )
+                    db.commit()
+
+                raise HTTPException(
+                    status_code=503,
+                    detail="Could not requeue assessment execution.",
+                )
+            return {
+                "success": True,
+                "execution_id": execution_id,
+                "scheduled_employees": len(rows),
+                "dry_run": execution.dry_run,
+                "message": "Assessment generation has been requeued.",
+            }
+
+        template_ids = {
+            template.template_id for template in templates
+        }
+        for result, _ in failed_rows:
+            if (
+                not result.email_template_id
+                or result.email_template_id not in template_ids
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="A failed employee has no valid assessment template.",
+                )
+        retry_rows = failed_rows
+    else:
+        retry_rows = [
+            (result, email)
+            for result, email in rows
+            if result.status == "FAILED"
+        ]
+
+        if not retry_rows:
+            raise HTTPException(
+                status_code=409,
+                detail="No failed employee results found for retry.",
+            )
+    for result, _ in retry_rows:
         result.status = "ENQUEUED"
         result.error_message = None
         result.completed_at = None
@@ -396,7 +525,7 @@ def retry_execution(
     scheduled = 0
 
     try:
-        for result, email in rows:
+        for result, email in retry_rows:
             email_queue.enqueue(
                 run_email_simulation,
                 result.result_id,
@@ -407,18 +536,22 @@ def retry_execution(
             scheduled += 1
 
     except Exception as exc:
-        # Restore jobs that were not successfully queued.
         db.rollback()
 
-        for result, email in rows[scheduled:]:
+        for result, _ in retry_rows[scheduled:]:
             current = db.get(
                 EmployeeSimulationResult,
                 result.result_id,
             )
             if current and current.status == "ENQUEUED":
-                current.status = "QUEUED"
+                current.status = "FAILED"
+                current.error_message = (
+                    f"Could not enqueue retry job: {exc}"
+                )
+                current.completed_at = datetime.now(timezone.utc)
 
         db.commit()
+        refresh_execution_status(db, execution_id)
 
         raise HTTPException(
             status_code=503,
@@ -434,5 +567,5 @@ def retry_execution(
         "execution_id": execution_id,
         "scheduled_employees": scheduled,
         "dry_run": execution.dry_run,
-        "message": "Existing employee jobs have been re-enqueued.",
+        "message": "Failed employee jobs have been re-enqueued.",
     }

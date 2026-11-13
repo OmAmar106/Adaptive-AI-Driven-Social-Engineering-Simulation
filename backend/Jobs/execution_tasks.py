@@ -1,14 +1,17 @@
+from collections import defaultdict
 from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
 from backend.Executions.models import (
     SimulationExecution,
     EmployeeSimulationResult,
+    SimulationEmailTemplate,
 )
 from backend.Jobs.queue import email_queue
 from backend.Jobs.email_tasks import run_email_simulation
 from backend.Requests.models import RequestEmployee, SimulationRequest
 from backend.Jobs.execution_status import refresh_execution_status
 from backend.Email.Simulation.Email_Generator import EmailGenerator
+from backend.Adaptive.scenario_selector import assign_assessment_scenarios
 
 def run_simulation_execution(
     execution_id: str,
@@ -20,8 +23,9 @@ def run_simulation_execution(
     """
     Parent RQ job.
 
-    Generates one email per execution, persists it,
-    and schedules one individual job per employee.
+    Assigns employees across five assessment scenarios,
+    generates one shared email template per scenario group,
+    and schedules one individual email job per employee.
     """
 
     db = SessionLocal()
@@ -69,43 +73,65 @@ def run_simulation_execution(
         execution.started_at = datetime.now(timezone.utc)
         db.commit()
         execution_started = True
+        employee_records = [employee for employee, result in employees]
+        assignments = assign_assessment_scenarios(employee_records)
+        scenario_groups = defaultdict(list)
 
-        if not (
-            execution.generated_subject
-            and execution.generated_body
-            and execution.generated_persuasion_technique
-        ):
-            generator = EmailGenerator()
-
+        for employee, result in employees:
+            assignment = assignments[employee.id]
+            result.selected_scenario = assignment["selected_scenario"]
+            result.selected_persuasion_technique = (assignment["selected_persuasion_technique"])
+            result.selection_reason = assignment["selection_reason"]
+            result.persuasion_technique = (assignment["selected_persuasion_technique"])
+            scenario_groups[assignment["selected_persuasion_technique"]].append((employee, result, assignment))
+        generator = EmailGenerator()
+        for technique, group in scenario_groups.items():
+            assignment = group[0][2]
             generated_email = generator.generate_email(
-                scenario=execution.scenario or scenario,
-                persuasion_technique=(
-                    execution.persuasion_technique or persuasion_technique
-                ),
+                scenario=assignment["selected_scenario"],
+                persuasion_technique=technique,
                 audience=execution.audience or audience,
             )
             subject = generated_email["subject"]
             body = generated_email["body"]
-            generated_technique = generated_email["persuasion_technique"]
+            if not subject or not body:
+                raise ValueError(
+                    f"Generated email is incomplete for scenario: "
+                    f"{assignment['selected_scenario']}"
+                )
             if body.count("[SIMULATION_LINK]") != 1:
                 raise ValueError(
-                    "Generated email must contain [SIMULATION_LINK] exactly once."
+                    "Generated email must contain "
+                    "[SIMULATION_LINK] exactly once."
                 )
-            execution.generated_subject = subject
-            execution.generated_body = body
-            execution.generated_persuasion_technique = generated_technique
-            db.commit()
-        if (
-            not execution.generated_subject
-            or not execution.generated_body
-            or not execution.generated_persuasion_technique
-        ):
-            raise ValueError("Generated campaign email is incomplete.")
-        if execution.generated_body.count("[SIMULATION_LINK]") != 1:
-            raise ValueError(
-                "Stored email must contain [SIMULATION_LINK] exactly once."
+            if body.count("{{employee_name}}") != 1:
+                raise ValueError(
+                    "Generated email must contain "
+                    "{{employee_name}} exactly once."
+                )
+            generated_technique = generated_email["persuasion_technique"]
+            if generated_technique != technique:
+                raise ValueError(
+                    f"Generated persuasion technique mismatch. "
+                    f"Expected {technique}, received {generated_technique}."
+                )
+            template = SimulationEmailTemplate(
+                execution_id=execution_id,
+                scenario=assignment["selected_scenario"],
+                persuasion_technique=technique,
+                subject=subject,
+                body=body,
             )
+            db.add(template)
+            db.flush()
+            for employee, result, employee_assignment in group:
+                result.email_template_id = template.template_id
+        db.commit()
         for employee, result in employees:
+            if not result.email_template_id:
+                raise ValueError(
+                    f"No email template assigned to result {result.result_id}."
+                )
             email_queue.enqueue(
                 run_email_simulation,
                 result.result_id,

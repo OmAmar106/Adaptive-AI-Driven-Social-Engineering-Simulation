@@ -404,16 +404,6 @@ def retry_execution(
                 status_code=409,
                 detail="No failed employee results found for retry.",
             )
-
-        if any(result.status != "FAILED" for result, _ in rows):
-            raise HTTPException(
-                status_code=409,
-                detail=(
-                    "Assessment templates cannot be regenerated because "
-                    "not all employee results have failed."
-                ),
-            )
-
         if not templates:
             if any(
                 result.email_template_id
@@ -422,6 +412,14 @@ def retry_execution(
                 raise HTTPException(
                     status_code=409,
                     detail="Assessment template assignments are inconsistent.",
+                )
+            if any(result.status != "FAILED" for result, _ in rows):
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "Assessment templates cannot be regenerated because "
+                        "not all employee results have failed."
+                    ),
                 )
 
             for result, _ in rows:

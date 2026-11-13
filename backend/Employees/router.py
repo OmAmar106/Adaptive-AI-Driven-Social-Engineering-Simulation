@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.auth.router import get_current_user
 from backend.Employees.service import (list_company_employees, get_employee_report, get_company_analytics)
-from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse,CompanyAnalyticsResponse)
+from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse,CompanyAnalyticsResponse,EmployeeVulnerabilityProfileResponse)
+from backend.Employees.vulnerability_service import (get_employee_vulnerability_profile,)
 
 router = APIRouter(prefix="/employees",tags=["Employees"],)
 
@@ -61,3 +62,26 @@ def get_employee_individual_report(
             detail="Employee not found",
         )
     return report
+
+@router.get(
+    "/{employee_id}/vulnerability-profile",
+    response_model=EmployeeVulnerabilityProfileResponse,
+)
+def get_employee_vulnerability(
+    employee_id: str,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    profile = get_employee_vulnerability_profile(
+        db=db,
+        company_user_id=current_user.user_id,
+        employee_id=employee_id,
+    )
+
+    if profile is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Employee not found",
+        )
+
+    return profile

@@ -68,3 +68,19 @@ class CompanyAnalyticsBehavior(BaseModel):
 class CompanyAnalyticsResponse(BaseModel):
     summary: CompanyAnalyticsSummary
     behavior: CompanyAnalyticsBehavior
+
+class EmployeeVulnerabilityScores(BaseModel):
+    urgency_susceptibility: float | None
+    authority_susceptibility: float | None
+    link_click_susceptibility: float | None
+    data_submission_susceptibility: float | None
+    reporting_weakness: float | None
+
+
+class EmployeeVulnerabilityProfileResponse(BaseModel):
+    employee_id: str
+    name: str
+    total_simulations: int
+    insufficient_data: bool
+    confidence: str
+    vulnerabilities: EmployeeVulnerabilityScores

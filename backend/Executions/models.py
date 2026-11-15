@@ -115,6 +115,12 @@ class SimulationExecution(Base):
         default=False,
     )
 
+    execution_mode: Mapped[str] = mapped_column(
+        String(30),
+        nullable=False,
+        default="LEGACY",
+    )
+
     generated_subject: Mapped[str | None] = mapped_column(
         String(200),
         nullable=True,

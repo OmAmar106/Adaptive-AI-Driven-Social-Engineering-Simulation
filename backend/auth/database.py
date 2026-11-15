@@ -27,6 +27,7 @@ def init_db() -> None:
     from backend.Employees.models import CompanyEmployee
     from backend.Requests.models import (SimulationRequest, RequestEmployee,)
     from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult, EmailTracking, EmployeeBehaviorEvent)
+    from backend.SMS.models import SimulatedSMS, SMSInvitation
 
     Base.metadata.create_all(bind=engine)
 

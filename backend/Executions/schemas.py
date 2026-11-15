@@ -1,13 +1,13 @@
 from datetime import datetime
 from pydantic import BaseModel, Field, ConfigDict
-
+from typing import Literal
 
 class ExecutionLaunchRequest(BaseModel):
     scenario: str = Field(min_length=3, max_length=500)
     persuasion_technique: str = Field(min_length=2, max_length=100)
     audience: str = Field(default="employees", max_length=100)
     dry_run: bool = True
-
+    execution_mode: Literal["ASSESSMENT", "ADAPTIVE"] = "ASSESSMENT"
 
 class ExecutionResponse(BaseModel):
     execution_id: str

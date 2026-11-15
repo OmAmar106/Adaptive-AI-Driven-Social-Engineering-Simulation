@@ -11,7 +11,8 @@ from backend.Jobs.email_tasks import run_email_simulation
 from backend.Requests.models import RequestEmployee, SimulationRequest
 from backend.Jobs.execution_status import refresh_execution_status
 from backend.Email.Simulation.Email_Generator import EmailGenerator
-from backend.Adaptive.scenario_selector import assign_assessment_scenarios
+from backend.Adaptive.scenario_selector import (assign_assessment_scenarios,select_adaptive_scenario)
+from backend.Employees.models import CompanyEmployee
 
 def run_simulation_execution(
     execution_id: str,
@@ -74,21 +75,63 @@ def run_simulation_execution(
         db.commit()
         execution_started = True
         employee_records = [employee for employee, result in employees]
-        assignments = assign_assessment_scenarios(employee_records)
+        if execution.execution_mode=="ASSESSMENT":
+            assignments=assign_assessment_scenarios(employee_records)
+        elif execution.execution_mode=="ADAPTIVE":
+            assignments={}
+            for employee in employee_records:
+                if not employee.company_employee_id:
+                    raise ValueError(f"Employee {employee.id} has no permanent employee identity.")
+                permanent_employee=db.get(
+                    CompanyEmployee,
+                    employee.company_employee_id,
+                )
+                if (
+                    permanent_employee is None or permanent_employee.company_user_id!=request.requested_by
+                ):
+                    raise ValueError(f"Employee identity is invalid for employee {employee.id}.")
+                assignments[employee.id]=select_adaptive_scenario(
+                    db,
+                    company_user_id=request.requested_by,
+                    employee_id=permanent_employee.employee_id,
+                    default_scenario=scenario,
+                    default_persuasion_technique=persuasion_technique,
+                )
+        elif execution.execution_mode=="LEGACY":
+            assignments={
+                employee.id:{
+                    "employee_id":employee.id,
+                    "selected_scenario":execution.scenario,
+                    "selected_persuasion_technique":execution.persuasion_technique,
+                    "selection_reason":"Legacy execution using saved campaign configuration.",
+                }
+                for employee in employee_records
+            }
+        else:
+            raise ValueError(f"Unsupported execution mode: {execution.execution_mode}")
         scenario_groups = defaultdict(list)
 
         for employee, result in employees:
             assignment = assignments[employee.id]
             result.selected_scenario = assignment["selected_scenario"]
-            result.selected_persuasion_technique = (assignment["selected_persuasion_technique"])
+            result.selected_persuasion_technique = assignment[
+                "selected_persuasion_technique"
+            ]
             result.selection_reason = assignment["selection_reason"]
-            result.persuasion_technique = (assignment["selected_persuasion_technique"])
-            scenario_groups[assignment["selected_persuasion_technique"]].append((employee, result, assignment))
+            result.persuasion_technique = assignment[
+                "selected_persuasion_technique"
+            ]
+            group_key = (
+                assignment["selected_scenario"],
+                assignment["selected_persuasion_technique"],
+            )
+            scenario_groups[group_key].append((employee, result, assignment))
+
         generator = EmailGenerator()
-        for technique, group in scenario_groups.items():
-            assignment = group[0][2]
+
+        for (selected_scenario, technique), group in scenario_groups.items():
             generated_email = generator.generate_email(
-                scenario=assignment["selected_scenario"],
+                scenario=selected_scenario,
                 persuasion_technique=technique,
                 audience=execution.audience or audience,
             )
@@ -96,18 +139,15 @@ def run_simulation_execution(
             body = generated_email["body"]
             if not subject or not body:
                 raise ValueError(
-                    f"Generated email is incomplete for scenario: "
-                    f"{assignment['selected_scenario']}"
+                    f"Generated email is incomplete for scenario: {selected_scenario}"
                 )
             if body.count("[SIMULATION_LINK]") != 1:
                 raise ValueError(
-                    "Generated email must contain "
-                    "[SIMULATION_LINK] exactly once."
+                    "Generated email must contain [SIMULATION_LINK] exactly once."
                 )
             if body.count("{{employee_name}}") != 1:
                 raise ValueError(
-                    "Generated email must contain "
-                    "{{employee_name}} exactly once."
+                    "Generated email must contain {{employee_name}} exactly once."
                 )
             generated_technique = generated_email["persuasion_technique"]
             if generated_technique != technique:
@@ -117,7 +157,7 @@ def run_simulation_execution(
                 )
             template = SimulationEmailTemplate(
                 execution_id=execution_id,
-                scenario=assignment["selected_scenario"],
+                scenario=selected_scenario,
                 persuasion_technique=technique,
                 subject=subject,
                 body=body,

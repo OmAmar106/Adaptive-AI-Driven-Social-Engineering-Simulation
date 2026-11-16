@@ -6,9 +6,11 @@ from backend.auth.database import get_db
 from backend.SMS.session_service import (exchange_invitation_for_session,decode_sms_session_token,)
 from backend.Executions.models import (EmployeeSimulationResult,SimulationExecution,)
 from backend.Requests.models import (RequestEmployee,SimulationRequest,)
-from backend.SMS.models import SimulatedSMS
+from backend.SMS.models import (SimulatedSMS, SMSInvitation)
 from datetime import datetime,timezone
 from backend.Executions.event_service import record_behavior_event
+from backend.auth.router import require_admin
+from backend.SMS.token_service import create_invitation
 
 router = APIRouter(prefix="/sms", tags=["SMS"])
 security = HTTPBearer(auto_error=False)
@@ -317,4 +319,83 @@ def report_sms(
         raise HTTPException(
             status_code=500,
             detail="Could not record SMS report.",
+        )
+
+@router.post(
+    "/admin/executions/{execution_id}/employees/{result_id}/invitation"
+)
+def generate_sms_invitation(
+    execution_id: str,
+    result_id: str,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    try:
+        execution = db.get(SimulationExecution, execution_id)
+        if execution is None or execution.channel != "SMS":
+            raise HTTPException(
+                status_code=404,
+                detail="SMS execution not found.",
+            )
+        result = db.get(EmployeeSimulationResult, result_id)
+        if result is None or result.execution_id != execution_id:
+            raise HTTPException(
+                status_code=404,
+                detail="Employee execution result not found.",
+            )
+        request = db.get(SimulationRequest, execution.request_id)
+        if (
+            request is None
+            or request.status != "APPROVED"
+            or not request.authorization_confirmed
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Simulation is not approved or authorized.",
+            )
+        if execution.execution_mode not in ("ASSESSMENT", "ADAPTIVE"):
+            raise HTTPException(
+                status_code=400,
+                detail="SMS invitations require ASSESSMENT or ADAPTIVE mode.",
+            )
+        if result.status not in ("QUEUED", "RUNNING", "COMPLETED"):
+            raise HTTPException(
+                status_code=400,
+                detail="Employee simulation is not eligible for an invitation.",
+            )
+        sms = (
+            db.query(SimulatedSMS)
+            .filter(SimulatedSMS.result_id == result_id)
+            .first()
+        )
+        if sms is None:
+            raise HTTPException(
+                status_code=404,
+                detail="SMS message not found for this employee.",
+            )
+        invitation_token = create_invitation(db, result_id)
+        invitation = (
+            db.query(SMSInvitation)
+            .filter(SMSInvitation.result_id == result_id)
+            .first()
+        )
+        if invitation is None:
+            raise HTTPException(
+                status_code=500,
+                detail="Could not create SMS invitation.",
+            )
+        expires_at=invitation.expires_at
+        db.commit()
+        return {
+            "invitation_token": invitation_token,
+            "expires_at": expires_at,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not generate SMS invitation.",
         )

@@ -270,3 +270,51 @@ def click_sms(
             status_code=500,
             detail="Could not record SMS click.",
         )
+
+@router.post("/{sms_id}/report")
+def report_sms(
+    sms_id: str,
+    session: dict = Depends(get_current_sms_session),
+    db: Session = Depends(get_db),
+):
+    sms = session["sms"]
+    if sms.sms_id != sms_id:
+        raise HTTPException(
+            status_code=404,
+            detail="SMS message not found.",
+        )
+    try:
+        sms = (
+            db.query(SimulatedSMS)
+            .filter(SimulatedSMS.sms_id == sms_id)
+            .with_for_update()
+            .first()
+        )
+        if sms is None:
+            raise HTTPException(
+                status_code=404,
+                detail="SMS message not found.",
+            )
+        if sms.reported_at is None:
+            sms.reported_at = datetime.now(timezone.utc)
+            sms.status = "REPORTED"
+            record_behavior_event(
+                db=db,
+                result_id=sms.result_id,
+                event_type="SMS_REPORTED",
+            )
+        db.commit()
+        return {
+            "message": "SMS report recorded successfully.",
+            "status": sms.status,
+            "reported_at": sms.reported_at,
+        }
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not record SMS report.",
+        )

@@ -15,6 +15,7 @@ try:
     from .Executions.employee_router import router as employee_router
     from .Employees.router import router as employees_router
     from .Detection.router import router as detection_router
+    from .SMS.router import router as sms_router
 except ImportError:
     from backend.auth.database import init_db
     from backend.Employees.models import CompanyEmployee
@@ -29,6 +30,7 @@ except ImportError:
     from backend.Executions.employee_router import router as employee_router
     from backend.Employees.router import router as employees_router
     from backend.Detection.router import router as detection_router
+    from backend.SMS.router import router as sms_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -49,3 +51,4 @@ app.include_router(open_tracking_router)
 app.include_router(employee_router)
 app.include_router(employees_router)
 app.include_router(detection_router)
+app.include_router(sms_router)

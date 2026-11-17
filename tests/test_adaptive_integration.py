@@ -50,8 +50,8 @@ def test_execution_launch_preserves_assessment_mode_by_default():
         scenario="Baseline scenario",
         persuasion_technique="urgency",
     )
-    assert payload.assessment_mode is True
-    assert payload.model_copy(update={"assessment_mode": False}).assessment_mode is False
+    assert payload.execution_mode == "ASSESSMENT"
+    assert payload.model_copy(update={"execution_mode": "ADAPTIVE"}).execution_mode == "ADAPTIVE"
 
 
 def test_feature_builder_uses_completed_history_shape():

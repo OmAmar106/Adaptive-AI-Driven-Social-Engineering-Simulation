@@ -13,6 +13,8 @@ pydantic==2.14.2
 pydantic_core==2.50.2
 PyJWT==2.15.1
 python-dotenv==1.2.4
+python-socketio==5.18.1
+python-engineio==4.15.1
 PyYAML==6.0.3
 requests==2.34.2
 SQLAlchemy==2.1.8

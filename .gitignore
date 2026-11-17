@@ -31,10 +31,10 @@ __pycache__/
 
 # SQLite databases
 *.db
+*.bak
 
 /backend/check.py
 /backend/temp.py
-/backend/auth_before_assessment_mode.bak
 .venv
 /Test
 

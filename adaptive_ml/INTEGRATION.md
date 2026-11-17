@@ -89,11 +89,12 @@ the internal key `reporting` for its reporting scenario; map the ML output
 ## Integrated execution modes
 
 The existing assessment workflow remains the default. An execution launch with
-`assessment_mode: true` uses the balanced five-scenario assignment so every employee
-receives an initial assessment. A launch with `assessment_mode: false` builds historical
-features and calls the saved recommender for each employee. Employees with fewer than
-three completed simulations automatically receive the model package's coverage-balanced
-fallback.
+`execution_mode: "ASSESSMENT"` uses the balanced five-scenario assignment so every
+employee receives an initial assessment. A launch with `execution_mode: "ADAPTIVE"`
+builds historical features and calls the saved recommender for each employee. Employees
+with fewer than three completed simulations automatically receive the model package's
+coverage-balanced fallback. `execution_mode: "LEGACY"` preserves a saved campaign
+configuration for compatibility with older executions.
 
 The execution worker continues to use the existing scenario catalog, shared email-template
 generation, Redis queues, and result fields. The ML layer changes only how the scenario

@@ -91,6 +91,7 @@ def launch_simulation(
             request_id=request_id,
             status="QUEUED",
             assessment_mode=(payload.execution_mode == "ASSESSMENT"),
+            channel=payload.channel,
             execution_mode=payload.execution_mode,
             total_employees=len(employees),
             completed_count=0,

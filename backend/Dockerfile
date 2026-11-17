@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy backend code
 COPY backend ./backend
+COPY adaptive_ml ./adaptive_ml
 COPY .env* ./
 
 ENV PYTHONPATH=/app/backend:/app

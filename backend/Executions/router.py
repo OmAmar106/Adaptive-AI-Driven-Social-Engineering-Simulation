@@ -90,7 +90,7 @@ def launch_simulation(
         execution = SimulationExecution(
             request_id=request_id,
             status="QUEUED",
-            assessment_mode=True,
+            assessment_mode=payload.assessment_mode,
             total_employees=len(employees),
             completed_count=0,
             failed_count=0,

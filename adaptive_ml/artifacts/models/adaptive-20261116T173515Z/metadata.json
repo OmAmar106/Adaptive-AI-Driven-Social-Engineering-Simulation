@@ -1,0 +1,151 @@
+{
+  "version": "adaptive-20261116T173515Z",
+  "created_at": "2026-11-16T17:37:23.125634+00:00",
+  "selected_model": "logistic_regression",
+  "selected_metrics": {
+    "model": "logistic_regression",
+    "accuracy": 0.4572512402,
+    "precision_macro": 0.4560997232,
+    "recall_macro": 0.4590031362,
+    "f1_macro": 0.4559756377,
+    "roc_auc_ovr": 0.7983849162,
+    "cv_accuracy_mean": 0.4490332576,
+    "cv_accuracy_std": 0.0037954713,
+    "cv_f1_macro_mean": 0.4475976512,
+    "cv_f1_macro_std": 0.0035775955,
+    "cv_train_f1_macro_mean": 0.4609083654,
+    "overfit_gap": 0.0133107141,
+    "cv_seconds": 0.6259486,
+    "training_seconds": 0.1908066,
+    "prediction_seconds": 0.0182301,
+    "prediction_ms_per_row": 0.0053195506
+  },
+  "scenario_order": [
+    "urgency",
+    "authority",
+    "suspicious_link",
+    "data_request",
+    "reporting_awareness"
+  ],
+  "feature_columns": [
+    "department",
+    "job_role",
+    "employee_category",
+    "last_scenario",
+    "years_experience",
+    "previous_simulations",
+    "email_open_rate",
+    "link_click_rate",
+    "data_submission_rate",
+    "phishing_reporting_rate",
+    "median_response_minutes",
+    "failed_simulations",
+    "performance_improvement",
+    "urgency_failure_rate",
+    "authority_failure_rate",
+    "suspicious_link_failure_rate",
+    "data_request_failure_rate",
+    "reporting_awareness_failure_rate",
+    "urgency_times_tested",
+    "authority_times_tested",
+    "suspicious_link_times_tested",
+    "data_request_times_tested",
+    "reporting_awareness_times_tested"
+  ],
+  "minimum_history": 3,
+  "dataset_rows": 20000,
+  "eligible_rows": 17132,
+  "training_rows": 13705,
+  "test_rows": 3427,
+  "class_distribution": {
+    "authority": 3731,
+    "data_request": 3638,
+    "reporting_awareness": 2643,
+    "suspicious_link": 3131,
+    "urgency": 3989
+  },
+  "synthetic_data": true,
+  "synthetic_accuracy_warning": "Metrics from synthetic data do not demonstrate real-world predictive accuracy.",
+  "feature_importance": [
+    {
+      "feature": "last_scenario_suspicious_link",
+      "importance": 0.8569758508223074
+    },
+    {
+      "feature": "last_scenario_reporting_awareness",
+      "importance": 0.8015368622087333
+    },
+    {
+      "feature": "last_scenario_data_request",
+      "importance": 0.7964582423833021
+    },
+    {
+      "feature": "last_scenario_authority",
+      "importance": 0.7495624819883908
+    },
+    {
+      "feature": "last_scenario_urgency",
+      "importance": 0.7189362817297789
+    },
+    {
+      "feature": "urgency_times_tested",
+      "importance": 0.25547371364073634
+    },
+    {
+      "feature": "authority_times_tested",
+      "importance": 0.253719957584792
+    },
+    {
+      "feature": "suspicious_link_times_tested",
+      "importance": 0.25326038326083555
+    },
+    {
+      "feature": "reporting_awareness_times_tested",
+      "importance": 0.25155863805393747
+    },
+    {
+      "feature": "data_request_times_tested",
+      "importance": 0.2351053750768874
+    },
+    {
+      "feature": "data_submission_rate",
+      "importance": 0.1826995932577949
+    },
+    {
+      "feature": "phishing_reporting_rate",
+      "importance": 0.17852959091463289
+    },
+    {
+      "feature": "link_click_rate",
+      "importance": 0.17845066231277065
+    },
+    {
+      "feature": "department_Marketing",
+      "importance": 0.13754973581629987
+    },
+    {
+      "feature": "department_Sales",
+      "importance": 0.12520272336426022
+    },
+    {
+      "feature": "job_role_IT Support",
+      "importance": 0.10989380247419082
+    },
+    {
+      "feature": "employee_category_manager",
+      "importance": 0.10622229553502172
+    },
+    {
+      "feature": "job_role_Operations Analyst",
+      "importance": 0.10489501105887351
+    },
+    {
+      "feature": "job_role_Marketing Manager",
+      "importance": 0.10408736572507249
+    },
+    {
+      "feature": "department_Customer Support",
+      "importance": 0.10316560923685145
+    }
+  ]
+}

@@ -37,3 +37,9 @@ __pycache__/
 /backend/auth_before_assessment_mode.bak
 .venv
 /Test
+
+# Generated ML datasets and model artifacts
+data/processed/
+
+# Adaptive scenario ML generated data and versioned artifacts
+adaptive_ml/data/*.csv

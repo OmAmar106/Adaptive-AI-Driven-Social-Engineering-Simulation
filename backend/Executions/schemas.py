@@ -7,6 +7,7 @@ class ExecutionLaunchRequest(BaseModel):
     persuasion_technique: str = Field(min_length=2, max_length=100)
     audience: str = Field(default="employees", max_length=100)
     dry_run: bool = True
+    assessment_mode: bool = True
 
 
 class ExecutionResponse(BaseModel):
@@ -20,6 +21,7 @@ class ExecutionResponse(BaseModel):
     created_at: datetime
     started_at: datetime | None = None
     completed_at: datetime | None = None
+    assessment_mode: bool
     model_config = ConfigDict(from_attributes=True)
 
 

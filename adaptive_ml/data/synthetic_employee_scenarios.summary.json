@@ -1,0 +1,26 @@
+{
+  "rows": 20000,
+  "seed": 42,
+  "history_sufficient_rows": 17132,
+  "insufficient_history_rows": 2868,
+  "class_distribution": {
+    "authority": 4342,
+    "data_request": 4271,
+    "reporting_awareness": 3103,
+    "suspicious_link": 3658,
+    "urgency": 4626
+  },
+  "department_distribution": {
+    "Customer Support": 1606,
+    "Engineering": 3618,
+    "Finance": 2163,
+    "Human Resources": 1987,
+    "IT": 2816,
+    "Legal": 1264,
+    "Marketing": 1928,
+    "Operations": 2003,
+    "Sales": 2615
+  },
+  "label_generation": "Noisy argmax of unobserved scenario susceptibility (68%), historical coverage gap (20%), a recent-scenario repetition penalty, and Gaussian noise. Latent values are not included as model features.",
+  "limitation": "Synthetic results measure recovery of the generator, not real-world predictive accuracy."
+}

@@ -1,0 +1,55 @@
+{
+  "trained_at": "2026-11-14T15:22:17.189343+00:00",
+  "dataset_path": "D:\\ML PROJECT\\Adaptive-AI-Driven-Social-Engineering-Simulation\\data\\processed\\email_spam_clean.csv",
+  "split_method": "source_holdout:trec7",
+  "training_rows": 60604,
+  "evaluation_rows": 42894,
+  "refit_rows": 103498,
+  "metrics": {
+    "accuracy": 0.8857415955611507,
+    "precision": 0.9001887278030368,
+    "recall": 0.8907516658885446,
+    "f1": 0.8954453333333333,
+    "roc_auc": 0.963764887814698,
+    "average_precision": 0.9702288295545118
+  },
+  "confusion_matrix": [
+    [
+      17006,
+      2327
+    ],
+    [
+      2574,
+      20987
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 0.8685393258426967,
+      "recall": 0.8796358557906171,
+      "f1-score": 0.8740523732428751,
+      "support": 19333.0
+    },
+    "1": {
+      "precision": 0.9001887278030368,
+      "recall": 0.8907516658885446,
+      "f1-score": 0.8954453333333333,
+      "support": 23561.0
+    },
+    "accuracy": 0.8857415955611507,
+    "macro avg": {
+      "precision": 0.8843640268228667,
+      "recall": 0.8851937608395808,
+      "f1-score": 0.8847488532881043,
+      "support": 42894.0
+    },
+    "weighted avg": {
+      "precision": 0.8859238448800345,
+      "recall": 0.8857415955611507,
+      "f1-score": 0.8858031899699532,
+      "support": 42894.0
+    }
+  },
+  "model_version": "email-spam-20261114T152251Z",
+  "model_path": "D:\\ML PROJECT\\Adaptive-AI-Driven-Social-Engineering-Simulation\\backend\\Detection\\artifacts\\email_spam_model.joblib"
+}

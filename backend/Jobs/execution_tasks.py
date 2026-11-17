@@ -12,6 +12,7 @@ from backend.Requests.models import RequestEmployee, SimulationRequest
 from backend.Jobs.execution_status import refresh_execution_status
 from backend.Email.Simulation.Email_Generator import EmailGenerator
 from backend.Adaptive.scenario_selector import assign_assessment_scenarios
+from backend.Adaptive.ml_scenario_selector import assign_adaptive_ml_scenarios
 
 def run_simulation_execution(
     execution_id: str,
@@ -23,7 +24,8 @@ def run_simulation_execution(
     """
     Parent RQ job.
 
-    Assigns employees across five assessment scenarios,
+    Uses balanced scenario coverage for assessment executions and the saved
+    adaptive recommender for later executions,
     generates one shared email template per scenario group,
     and schedules one individual email job per employee.
     """
@@ -74,7 +76,14 @@ def run_simulation_execution(
         db.commit()
         execution_started = True
         employee_records = [employee for employee, result in employees]
-        assignments = assign_assessment_scenarios(employee_records)
+        if execution.assessment_mode:
+            assignments = assign_assessment_scenarios(employee_records)
+        else:
+            assignments = assign_adaptive_ml_scenarios(
+                db=db,
+                employees=employee_records,
+                current_execution_id=execution_id,
+            )
         scenario_groups = defaultdict(list)
 
         for employee, result in employees:
@@ -186,4 +195,5 @@ def run_simulation_execution(
         "execution_id": execution_id,
         "scheduled_employees": queued_count,
         "dry_run": execution.dry_run,
+        "assessment_mode": execution.assessment_mode,
     }

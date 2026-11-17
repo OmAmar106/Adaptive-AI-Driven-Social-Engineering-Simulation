@@ -1,0 +1,6 @@
+# Python 3.10-3.13 (3.12 recommended). Kokoro does not support Python 3.14.
+kokoro==0.9.4
+numpy>=1.26,<3
+misaki[en]>=0.9.4,<1
+# Japanese: pip install "misaki[ja]>=0.9.4,<1"
+# Mandarin: pip install "misaki[zh]>=0.9.4,<1"

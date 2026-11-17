@@ -134,6 +134,7 @@ def run_email_simulation(
                 recipient=recipient,
                 subject=subject,
                 body=body,
+                message_id=f"<simulation.{result_id}@aegisphish.local>",
             )
             result.email_delivered=email_result['success']
             if email_result["success"]:

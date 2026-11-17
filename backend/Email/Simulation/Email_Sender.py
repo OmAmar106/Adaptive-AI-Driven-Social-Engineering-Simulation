@@ -20,7 +20,7 @@ def html_to_text(value: str) -> str:
     value = re.sub(r"<[^>]+>", "", value)
     return unescape(value).strip()
 
-def send_email(recipient, subject, body):
+def send_email(recipient, subject, body, *, message_id=None):
     smtp_host=os.getenv("SMTP_HOST")
     smtp_port=int(os.getenv("SMTP_PORT", "587"))
     smtp_username=os.getenv("SMTP_USERNAME")
@@ -53,6 +53,8 @@ def send_email(recipient, subject, body):
     message["From"]=sender_email
     message["To"]=recipient
     message["Subject"]=subject
+    if message_id is not None:
+        message["Message-ID"] = message_id
     message.set_content(html_to_text(body))
     message.add_alternative(body, subtype="html")
     context=ssl.create_default_context()

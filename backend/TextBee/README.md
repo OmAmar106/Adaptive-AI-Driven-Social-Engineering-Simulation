@@ -15,7 +15,7 @@ Run the normal API with Redis for authenticated admin endpoints. The send endpoi
 For receiving replies and delivery reports, run the lightweight webhook service:
 
 ```powershell
-& "C:\Users\Kshi2\AppData\Local\Programs\Python\Python314\python.exe" -m uvicorn backend.WhatsApp.webhook_app:app --host 127.0.0.1 --port 8002
+& "C:\Users\Kshi2\AppData\Local\Programs\Python\Python314\python.exe" -m uvicorn backend.TextBee.webhook_app:app --host 127.0.0.1 --port 8002
 ```
 
 Expose the existing port 8002 through ngrok, then create a TextBee webhook with this delivery URL:

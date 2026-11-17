@@ -16,7 +16,6 @@ try:
     from .Executions.employee_router import router as employee_router
     from .Employees.router import router as employees_router
     from .SMS.router import router as sms_router
-    from .WhatsApp.router import router as whatsapp_router
     from .TextBee.router import router as textbee_router
 except ImportError:
     from backend.auth.database import init_db
@@ -32,7 +31,6 @@ except ImportError:
     from backend.Executions.employee_router import router as employee_router
     from backend.Employees.router import router as employees_router
     from backend.SMS.router import router as sms_router
-    from backend.WhatsApp.router import router as whatsapp_router
     from backend.TextBee.router import router as textbee_router
 
 @asynccontextmanager
@@ -57,5 +55,4 @@ app.include_router(open_tracking_router)
 app.include_router(employee_router)
 app.include_router(employees_router)
 app.include_router(sms_router)
-app.include_router(whatsapp_router)
 app.include_router(textbee_router)

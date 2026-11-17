@@ -58,10 +58,10 @@ class EmailGenerator:
                 Requirements:
                 - Use a fictional organization and scenario.
                 - Keep the email concise.
-                - Address the recipient using the exact placeholder {{employee_name}}.
-                - Include {{employee_name}} exactly once in the email body.
+                - Address the recipient using the exact placeholder {{{{employee_name}}}}.
+                - Include {{{{employee_name}}}} exactly once in the email body.
                 - Place it naturally in the greeting, for example:
-                Hello {{employee_name}},
+                Hello {{{{employee_name}}}},
                 - Preserve the placeholder exactly as written.
                 - Include the exact placeholder [SIMULATION_LINK] exactly once in the email body.
                 - Do not generate or invent any URL.

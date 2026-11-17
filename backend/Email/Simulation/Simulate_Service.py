@@ -6,18 +6,16 @@ class SimulateService:
 
     def run_simulation(
         self,
+        result_id,
         recipient,
-        scenario,
-        persuasion_technique,
-        audience="employees",
+        dry_run=True,
     ):
 
         job = email_queue.enqueue(
             run_email_simulation,
+            result_id,
             recipient,
-            scenario,
-            persuasion_technique,
-            audience,
+            dry_run,
             job_timeout=300,
         )
 

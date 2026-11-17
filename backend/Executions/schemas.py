@@ -8,11 +8,13 @@ class ExecutionLaunchRequest(BaseModel):
     audience: str = Field(default="employees", max_length=100)
     dry_run: bool = True
     execution_mode: Literal["ASSESSMENT", "ADAPTIVE"] = "ASSESSMENT"
+    channel: Literal["EMAIL", "SMS"] = "EMAIL"
 
 class ExecutionResponse(BaseModel):
     execution_id: str
     request_id: str
     status: str
+    channel: str
     total_employees: int
     completed_count: int
     failed_count: int

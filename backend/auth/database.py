@@ -28,6 +28,7 @@ def init_db() -> None:
     from backend.Requests.models import (SimulationRequest, RequestEmployee,)
     from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult, EmailTracking, EmployeeBehaviorEvent)
     from backend.SMS.models import SimulatedSMS, SMSInvitation
+    from backend.TextBee.models import TextBeeConversation, TextBeeMessage, TextBeeWebhookDelivery
 
     Base.metadata.create_all(bind=engine)
 

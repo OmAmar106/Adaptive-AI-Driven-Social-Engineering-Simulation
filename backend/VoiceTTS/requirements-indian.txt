@@ -1,0 +1,6 @@
+# Install this in a separate Python 3.12 environment; it pins Transformers 4.46.1.
+# The default Parler-TTS Mini model is public and requires no account.
+# The optional AI4Bharat model is gated and does require accepted terms.
+parler-tts @ git+https://github.com/huggingface/parler-tts.git
+accelerate>=1.1,<2
+numpy>=1.26,<3

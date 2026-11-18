@@ -8,7 +8,7 @@ class SimulateService:
         self,
         result_id,
         recipient,
-        dry_run=True,
+        dry_run=False,
     ):
 
         job = email_queue.enqueue(

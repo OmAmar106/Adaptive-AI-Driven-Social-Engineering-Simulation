@@ -122,7 +122,7 @@ def launch_simulation(
             scenario=scenario,
             persuasion_technique=persuasion_technique,
             audience="employees",
-            dry_run=payload.dry_run,
+            dry_run=False,
         )
 
         db.add(execution)
@@ -158,7 +158,7 @@ def launch_simulation(
             scenario,
             persuasion_technique,
             "employees",
-            payload.dry_run,
+            False,
             job_timeout=300,
         )
         execution.rq_job_id = job.id
@@ -299,6 +299,7 @@ def get_employee_results(
             "delivery_status": delivery_status,
             "email_delivered": result.email_delivered,
             "email_opened": result.email_opened,
+            "email_replied": result.email_replied,
             "link_clicked": result.link_clicked,
             "simulated_data_submitted": result.simulated_data_submitted,
             "reported_phishing": result.reported_phishing,
@@ -311,6 +312,7 @@ def get_employee_results(
             "clicked_at": result.clicked_at,
             "reported_at": result.reported_at,
             "completed_at": result.completed_at,
+            "replied_at": result.replied_at,
         })
     return response
 

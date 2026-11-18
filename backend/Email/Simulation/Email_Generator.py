@@ -76,7 +76,17 @@ class EmailGenerator:
             history=[],
             response_format=EMAIL_SCHEMA
         )
-        return self._parse_response(raw_response)
+        try:
+            return self._parse_response(raw_response)
+        except ValueError:
+            if self.ai.last_provider != "qwen" or not self.ai.groq_fallback:
+                raise
+            fallback_response = self.ai.fallback_response(
+                text=prompt,
+                history=[],
+                response_format=EMAIL_SCHEMA,
+            )
+            return self._parse_response(fallback_response)
 
     def _parse_response(self,raw_response):
 

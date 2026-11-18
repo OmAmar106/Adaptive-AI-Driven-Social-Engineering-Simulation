@@ -39,6 +39,18 @@ def init_db() -> None:
     if "channel_selection_reason" not in execution_columns:
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE simulation_executions ADD COLUMN channel_selection_reason VARCHAR(500)"))
+    result_columns = {column["name"] for column in inspect(engine).get_columns("employee_simulation_results")}
+    with engine.begin() as connection:
+        if "email_replied" not in result_columns:
+            connection.execute(text(
+                "ALTER TABLE employee_simulation_results "
+                "ADD COLUMN email_replied BOOLEAN NOT NULL DEFAULT 0"
+            ))
+        if "replied_at" not in result_columns:
+            connection.execute(text(
+                "ALTER TABLE employee_simulation_results "
+                "ADD COLUMN replied_at DATETIME"
+            ))
 
 
 def get_db():

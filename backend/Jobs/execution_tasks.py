@@ -15,12 +15,17 @@ from backend.Email.Simulation.Email_Generator import EmailGenerator
 from backend.Adaptive.scenario_selector import (assign_assessment_scenarios,select_adaptive_scenario)
 from backend.Employees.models import CompanyEmployee
 
+
+def normalize_technique(value: str) -> str:
+    """Normalize harmless model formatting without changing the technique."""
+    return value.strip().lower().replace("-", "_").replace(" ", "_")
+
 def run_simulation_execution(
     execution_id: str,
     scenario: str,
     persuasion_technique: str,
     audience: str = "employees",
-    dry_run: bool = True,
+    dry_run: bool = False,
 ):
     """
     Parent RQ job.
@@ -151,7 +156,7 @@ def run_simulation_execution(
                         "Generated email must contain {{employee_name}} exactly once."
                     )
                 generated_technique = generated_email["persuasion_technique"]
-                if generated_technique != technique:
+                if normalize_technique(generated_technique) != normalize_technique(technique):
                     raise ValueError(
                         f"Generated persuasion technique mismatch. "
                         f"Expected {technique}, received {generated_technique}."

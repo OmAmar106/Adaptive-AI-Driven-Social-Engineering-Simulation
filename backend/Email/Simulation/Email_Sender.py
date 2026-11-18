@@ -20,7 +20,14 @@ def html_to_text(value: str) -> str:
     value = re.sub(r"<[^>]+>", "", value)
     return unescape(value).strip()
 
-def send_email(recipient, subject, body, *, message_id=None):
+def send_email(
+    recipient,
+    subject,
+    body,
+    *,
+    message_id=None,
+    authorization_verified=False,
+):
     smtp_host=os.getenv("SMTP_HOST")
     smtp_port=int(os.getenv("SMTP_PORT", "587"))
     smtp_username=os.getenv("SMTP_USERNAME")
@@ -46,7 +53,7 @@ def send_email(recipient, subject, body, *, message_id=None):
         raise ValueError("Email subject cannot be empty.")
     if not body.strip():
         raise ValueError("Email body cannot be empty.")
-    if approved_recipients and recipient.lower() not in approved_recipients:
+    if not authorization_verified and recipient.lower() not in approved_recipients:
         raise PermissionError("Recipient is not in the approved recipient list.")
     
     message=EmailMessage()

@@ -21,6 +21,7 @@ class EmployeeReportSummary(BaseModel):
 
 class EmployeeBehaviorSummary(BaseModel):
     email_opens: int
+    email_replies: int
     link_clicks: int
     phishing_reports: int
     simulated_submissions: int
@@ -44,12 +45,14 @@ class EmployeeSimulationHistoryItem(BaseModel):
     outcome: str
     email_delivered: bool | None
     email_opened: bool
+    email_replied: bool
     link_clicked: bool
     reported_phishing: bool
     simulated_data_submitted: bool
     selection_reason: str | None
     created_at: datetime
     opened_at: datetime | None
+    replied_at: datetime | None
     clicked_at: datetime | None
     reported_at: datetime | None
     completed_at: datetime | None
@@ -74,6 +77,7 @@ class CompanyAnalyticsSummary(BaseModel):
 
 class CompanyAnalyticsBehavior(BaseModel):
     email_opens: int
+    email_replies: int
     link_clicks: int
     phishing_reports: int
     simulated_submissions: int

@@ -141,6 +141,10 @@ class SimulationExecution(Base):
         default="EMAIL",
         server_default="EMAIL",
     )
+    channel_selection_reason: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
 
 class EmployeeSimulationResult(Base):
     __tablename__ = "employee_simulation_results"

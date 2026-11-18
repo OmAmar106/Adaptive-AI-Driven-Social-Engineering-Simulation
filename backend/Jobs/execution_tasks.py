@@ -8,6 +8,7 @@ from backend.Executions.models import (
 )
 from backend.Jobs.queue import email_queue
 from backend.Jobs.email_tasks import run_email_simulation
+from backend.Jobs.sms_tasks import run_sms_simulation
 from backend.Requests.models import RequestEmployee, SimulationRequest
 from backend.Jobs.execution_status import refresh_execution_status
 from backend.Email.Simulation.Email_Generator import EmailGenerator
@@ -127,55 +128,65 @@ def run_simulation_execution(
             )
             scenario_groups[group_key].append((employee, result, assignment))
 
-        generator = EmailGenerator()
-
-        for (selected_scenario, technique), group in scenario_groups.items():
-            generated_email = generator.generate_email(
-                scenario=selected_scenario,
-                persuasion_technique=technique,
-                audience=execution.audience or audience,
-            )
-            subject = generated_email["subject"]
-            body = generated_email["body"]
-            if not subject or not body:
-                raise ValueError(
-                    f"Generated email is incomplete for scenario: {selected_scenario}"
+        if execution.channel == "EMAIL":
+            generator = EmailGenerator()
+            for (selected_scenario, technique), group in scenario_groups.items():
+                generated_email = generator.generate_email(
+                    scenario=selected_scenario,
+                    persuasion_technique=technique,
+                    audience=execution.audience or audience,
                 )
-            if body.count("[SIMULATION_LINK]") != 1:
-                raise ValueError(
-                    "Generated email must contain [SIMULATION_LINK] exactly once."
+                subject = generated_email["subject"]
+                body = generated_email["body"]
+                if not subject or not body:
+                    raise ValueError(
+                        f"Generated email is incomplete for scenario: {selected_scenario}"
+                    )
+                if body.count("[SIMULATION_LINK]") != 1:
+                    raise ValueError(
+                        "Generated email must contain [SIMULATION_LINK] exactly once."
+                    )
+                if body.count("{{employee_name}}") != 1:
+                    raise ValueError(
+                        "Generated email must contain {{employee_name}} exactly once."
+                    )
+                generated_technique = generated_email["persuasion_technique"]
+                if generated_technique != technique:
+                    raise ValueError(
+                        f"Generated persuasion technique mismatch. "
+                        f"Expected {technique}, received {generated_technique}."
+                    )
+                template = SimulationEmailTemplate(
+                    execution_id=execution_id,
+                    scenario=selected_scenario,
+                    persuasion_technique=technique,
+                    subject=subject,
+                    body=body,
                 )
-            if body.count("{{employee_name}}") != 1:
-                raise ValueError(
-                    "Generated email must contain {{employee_name}} exactly once."
-                )
-            generated_technique = generated_email["persuasion_technique"]
-            if generated_technique != technique:
-                raise ValueError(
-                    f"Generated persuasion technique mismatch. "
-                    f"Expected {technique}, received {generated_technique}."
-                )
-            template = SimulationEmailTemplate(
-                execution_id=execution_id,
-                scenario=selected_scenario,
-                persuasion_technique=technique,
-                subject=subject,
-                body=body,
-            )
-            db.add(template)
-            db.flush()
-            for employee, result, employee_assignment in group:
-                result.email_template_id = template.template_id
+                db.add(template)
+                db.flush()
+                for employee, result, employee_assignment in group:
+                    result.email_template_id = template.template_id
+        elif execution.channel != "SMS":
+            raise ValueError(f"Unsupported delivery channel: {execution.channel}")
         db.commit()
         for employee, result in employees:
-            if not result.email_template_id:
-                raise ValueError(
-                    f"No email template assigned to result {result.result_id}."
-                )
+            if execution.channel == "EMAIL":
+                if not result.email_template_id:
+                    raise ValueError(
+                        f"No email template assigned to result {result.result_id}."
+                    )
+                task = run_email_simulation
+                recipient = employee.email
+            else:
+                if not employee.phone:
+                    raise ValueError(f"Employee {employee.employee_id} has no phone number.")
+                task = run_sms_simulation
+                recipient = employee.phone
             email_queue.enqueue(
-                run_email_simulation,
+                task,
                 result.result_id,
-                employee.email,
+                recipient,
                 execution.dry_run,
                 job_timeout=300,
             )
@@ -203,7 +214,7 @@ def run_simulation_execution(
                         continue
                     result.status = "FAILED"
                     result.error_message = (
-                        f"Email Job could not be queued: {ex}"
+                        f"Delivery job could not be queued: {ex}"
                     )
                     result.completed_at = datetime.now(timezone.utc)
 

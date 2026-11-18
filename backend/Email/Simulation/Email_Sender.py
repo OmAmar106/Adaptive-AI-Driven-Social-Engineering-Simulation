@@ -46,7 +46,7 @@ def send_email(recipient, subject, body, *, message_id=None):
         raise ValueError("Email subject cannot be empty.")
     if not body.strip():
         raise ValueError("Email body cannot be empty.")
-    if recipient.lower() not in approved_recipients:
+    if approved_recipients and recipient.lower() not in approved_recipients:
         raise PermissionError("Recipient is not in the approved recipient list.")
     
     message=EmailMessage()

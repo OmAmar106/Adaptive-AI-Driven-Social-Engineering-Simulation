@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 DATABASE_URL = f"sqlite:///{Path(__file__).resolve().parent.parent / 'auth.db'}"
@@ -31,6 +31,14 @@ def init_db() -> None:
     from backend.TextBee.models import TextBeeConversation, TextBeeMessage, TextBeeWebhookDelivery
 
     Base.metadata.create_all(bind=engine)
+    columns = {column["name"] for column in inspect(engine).get_columns("request_employees")}
+    if "description" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE request_employees ADD COLUMN description TEXT"))
+    execution_columns = {column["name"] for column in inspect(engine).get_columns("simulation_executions")}
+    if "channel_selection_reason" not in execution_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE simulation_executions ADD COLUMN channel_selection_reason VARCHAR(500)"))
 
 
 def get_db():

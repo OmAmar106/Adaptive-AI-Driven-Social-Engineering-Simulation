@@ -64,3 +64,4 @@ class RequestEmployee(Base):
     job_role:Mapped[str]=mapped_column(String(100),nullable=False)
     location:Mapped[str|None]=mapped_column(String(150),nullable=True)
     preferred_language:Mapped[str|None]=mapped_column(String(50),nullable=True)
+    description:Mapped[str|None]=mapped_column(Text,nullable=True)

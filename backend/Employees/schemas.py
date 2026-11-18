@@ -26,9 +26,18 @@ class EmployeeBehaviorSummary(BaseModel):
     simulated_submissions: int
     training_interactions: int
 
+class SMSMessageItem(BaseModel):
+    id: str
+    direction: str
+    body: str
+    status: str
+    created_at: datetime
+
 class EmployeeSimulationHistoryItem(BaseModel):
     result_id: str
     execution_id: str
+    channel: str
+    delivery_status: str
     scenario: str | None
     persuasion_technique: str | None
     status: str
@@ -38,8 +47,13 @@ class EmployeeSimulationHistoryItem(BaseModel):
     link_clicked: bool
     reported_phishing: bool
     simulated_data_submitted: bool
+    selection_reason: str | None
     created_at: datetime
+    opened_at: datetime | None
+    clicked_at: datetime | None
+    reported_at: datetime | None
     completed_at: datetime | None
+    sms_messages: list[SMSMessageItem]
     model_config = ConfigDict(from_attributes=True)
 
 class EmployeeReportResponse(BaseModel):

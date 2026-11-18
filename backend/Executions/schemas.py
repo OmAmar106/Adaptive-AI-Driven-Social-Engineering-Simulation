@@ -3,7 +3,6 @@ from pydantic import BaseModel, ConfigDict
 from typing import Literal
 
 class ExecutionLaunchRequest(BaseModel):
-    dry_run: bool = True
     channel: Literal["AUTO", "EMAIL", "SMS"] = "AUTO"
 
 class ExecutionResponse(BaseModel):
@@ -34,6 +33,7 @@ class EmployeeResultResponse(BaseModel):
     status: str
     email_delivered: bool | None
     email_opened: bool
+    email_replied: bool
     link_clicked: bool
     simulated_data_submitted: bool
     reported_phishing: bool
@@ -46,6 +46,7 @@ class EmployeeResultResponse(BaseModel):
     clicked_at: datetime | None
     reported_at: datetime | None
     completed_at: datetime | None
+    replied_at: datetime | None
     model_config = ConfigDict(from_attributes=True)
 
 class ExecutionListResponse(BaseModel):

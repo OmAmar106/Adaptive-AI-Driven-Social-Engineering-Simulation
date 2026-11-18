@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
 from backend.Executions.models import (EmployeeSimulationResult, EmailTracking, SimulationExecution, SimulationEmailTemplate)
 from backend.Jobs.execution_status import refresh_execution_status
-from backend.Requests.models import RequestEmployee
+from backend.Requests.models import RequestEmployee, SimulationRequest
 import html
 
 load_dotenv()
@@ -14,7 +14,7 @@ load_dotenv()
 def run_email_simulation(
     result_id: str,
     recipient: str,
-    dry_run: bool = True,
+    dry_run: bool = False,
 ):
     """
     Executes one employee's authorized email simulation.
@@ -43,6 +43,17 @@ def run_email_simulation(
         employee = db.get(RequestEmployee, result.employee_id)
         if employee is None:
             raise ValueError("Employee record not found.")
+        request = db.get(SimulationRequest, execution.request_id)
+        if (
+            request is None
+            or request.status != "APPROVED"
+            or not request.authorization_confirmed
+            or employee.request_id != request.request_id
+            or employee.email.casefold() != recipient.casefold()
+        ):
+            raise PermissionError(
+                "Recipient is not authorized by the approved simulation request."
+            )
         if result.email_template_id:
             template = db.get(
                 SimulationEmailTemplate,
@@ -135,6 +146,7 @@ def run_email_simulation(
                 subject=subject,
                 body=body,
                 message_id=f"<simulation.{result_id}@aegisphish.local>",
+                authorization_verified=True,
             )
             result.email_delivered=email_result['success']
             if email_result["success"]:

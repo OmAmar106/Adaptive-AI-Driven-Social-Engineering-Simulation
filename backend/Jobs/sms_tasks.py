@@ -31,7 +31,7 @@ def build_sms_message(employee_name: str, scenario: str, training_url: str) -> s
 def run_sms_simulation(
     result_id: str,
     recipient: str,
-    dry_run: bool = True,
+    dry_run: bool = False,
 ):
     """Generate or send one authorized SMS simulation through TextBee."""
     db = SessionLocal()

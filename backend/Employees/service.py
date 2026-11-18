@@ -148,6 +148,10 @@ def get_employee_report(
         result.email_opened
         for result, execution in results
     )
+    email_replies = sum(
+        result.email_replied
+        for result, execution in results
+    )
     link_clicks = sum(
         result.link_clicked
         for result, execution in results
@@ -204,6 +208,7 @@ def get_employee_report(
                 "outcome": result.outcome,
                 "email_delivered": result.email_delivered,
                 "email_opened": result.email_opened,
+                "email_replied": result.email_replied,
                 "link_clicked": result.link_clicked,
                 "reported_phishing": result.reported_phishing,
                 "simulated_data_submitted": (
@@ -212,6 +217,7 @@ def get_employee_report(
                 "selection_reason": result.selection_reason,
                 "created_at": execution.created_at,
                 "opened_at": result.opened_at,
+                "replied_at": result.replied_at,
                 "clicked_at": result.clicked_at,
                 "reported_at": result.reported_at,
                 "completed_at": result.completed_at,
@@ -234,6 +240,7 @@ def get_employee_report(
         },
         "behavior": {
             "email_opens": email_opens,
+            "email_replies": email_replies,
             "link_clicks": link_clicks,
             "phishing_reports": phishing_reports,
             "simulated_submissions": simulated_submissions,
@@ -281,6 +288,13 @@ def get_company_analytics(
                     else_=0,
                 )
             ).label("email_opens"),
+
+            func.sum(
+                case(
+                    (EmployeeSimulationResult.email_replied.is_(True), 1),
+                    else_=0,
+                )
+            ).label("email_replies"),
 
             func.sum(
                 case(
@@ -399,6 +413,7 @@ def get_company_analytics(
         },
         "behavior": {
             "email_opens": analytics.email_opens or 0,
+            "email_replies": analytics.email_replies or 0,
             "link_clicks": analytics.link_clicks or 0,
             "phishing_reports": analytics.phishing_reports or 0,
             "simulated_submissions": analytics.simulated_submissions or 0,

@@ -15,12 +15,13 @@ export type SimulationRequest = {
 
 export type Employee = { employee_id: string; name: string; email: string; total_simulations: number }
 export type Execution = { execution_id: string; request_id: string; status: string; channel: string; channel_selection_reason: string | null; dry_run: boolean | null; total_employees: number; completed_count: number; failed_count: number; created_at: string }
-export type EmployeeResult = { result_id: string; employee_id: string; employee_name: string; employee_email: string; employee_phone: string | null; dry_run: boolean; status: string; delivery_status: string; outcome: string; email_delivered: boolean | null; email_opened: boolean; link_clicked: boolean; reported_phishing: boolean; simulated_data_submitted: boolean; selected_scenario: string | null; selected_persuasion_technique: string | null; selection_reason: string | null; error_message: string | null }
+export type EmployeeResult = { result_id: string; employee_id: string; employee_name: string; employee_email: string; employee_phone: string | null; dry_run: boolean; status: string; delivery_status: string; outcome: string; email_delivered: boolean | null; email_opened: boolean; email_replied: boolean; replied_at: string | null; link_clicked: boolean; reported_phishing: boolean; simulated_data_submitted: boolean; selected_scenario: string | null; selected_persuasion_technique: string | null; selection_reason: string | null; error_message: string | null }
+export type EmailReplyStatus = { result_id: string; replied: boolean; replied_at: string | null; source: 'current_mailbox' | 'stored' }
 export type Recommendation = { employee_id: string; recommended_initial_training_type: string; ranking: Array<{ scam_type: string; probability: number }>; model_kind: 'synthetic_cold_start'; disclaimer: string }
 export type ReportSummary = { total_simulations: number; completed: number; failed: number; pending: number }
-export type BehaviorSummary = { email_opens: number; link_clicks: number; phishing_reports: number; simulated_submissions: number; training_interactions: number }
+export type BehaviorSummary = { email_opens: number; email_replies: number; link_clicks: number; phishing_reports: number; simulated_submissions: number; training_interactions: number }
 export type SmsMessage = { id: string; direction: 'inbound' | 'outbound'; body: string; status: string; created_at: string }
-export type SimulationHistory = { result_id: string; execution_id: string; channel: string; delivery_status: string; scenario: string | null; persuasion_technique: string | null; status: string; outcome: string; email_delivered: boolean | null; email_opened: boolean; link_clicked: boolean; reported_phishing: boolean; simulated_data_submitted: boolean; selection_reason: string | null; created_at: string; opened_at: string | null; clicked_at: string | null; reported_at: string | null; completed_at: string | null; sms_messages: SmsMessage[] }
+export type SimulationHistory = { result_id: string; execution_id: string; channel: string; delivery_status: string; scenario: string | null; persuasion_technique: string | null; status: string; outcome: string; email_delivered: boolean | null; email_opened: boolean; email_replied: boolean; replied_at: string | null; link_clicked: boolean; reported_phishing: boolean; simulated_data_submitted: boolean; selection_reason: string | null; created_at: string; opened_at: string | null; clicked_at: string | null; reported_at: string | null; completed_at: string | null; sms_messages: SmsMessage[] }
 export type EmployeeReport = { employee_id: string; name: string; email: string; summary: ReportSummary; behavior: BehaviorSummary; history: SimulationHistory[] }
 export type VulnerabilityProfile = { employee_id: string; name: string; total_simulations: number; insufficient_data: boolean; confidence: string; vulnerabilities: Record<'urgency_susceptibility' | 'authority_susceptibility' | 'link_click_susceptibility' | 'data_submission_susceptibility' | 'reporting_weakness', number | null> }
 export type CompanyAnalytics = { summary: ReportSummary & { total_employees: number }; behavior: BehaviorSummary }
@@ -65,6 +66,7 @@ export const api = {
   review: (id: string, action: 'approve' | 'reject' | 'revision', reason?: string) => request<SimulationRequest>(`/admin/requests/${id}/${action}`, { method: 'PATCH', body: action === 'approve' ? undefined : JSON.stringify({ reason }) }),
   executions: () => request<{ total: number; executions: Execution[] }>('/executions/'),
   executionResults: (id: string) => request<EmployeeResult[]>(`/executions/${id}/employees`),
+  emailReplyStatus: (resultId: string) => request<EmailReplyStatus>(`/email-replies/${resultId}`),
   launch: (requestId: string, body: object) => request<Execution>(`/executions/${requestId}/launch`, { method: 'POST', body: JSON.stringify(body) }),
   retry: (id: string) => request(`/executions/${id}/retry`, { method: 'POST' }),
 }

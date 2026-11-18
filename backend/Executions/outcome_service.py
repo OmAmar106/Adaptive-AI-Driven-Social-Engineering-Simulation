@@ -14,6 +14,9 @@ def update_employee_outcome(
     elif result.link_clicked:
         result.outcome = "CLICKED"
 
+    elif result.email_replied:
+        result.outcome = "REPLIED"
+
     elif result.reported_phishing:
         result.outcome = "REPORTED"
 

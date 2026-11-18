@@ -37,3 +37,4 @@ __pycache__/
 /backend/temp.py
 .venv
 /Test
+outputs/

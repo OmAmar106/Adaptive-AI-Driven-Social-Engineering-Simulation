@@ -3,10 +3,36 @@ from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.auth.router import get_current_user
 from backend.Employees.service import (list_company_employees, get_employee_report, get_company_analytics)
-from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse,CompanyAnalyticsResponse,EmployeeVulnerabilityProfileResponse)
+from backend.Employees.schemas import (EmployeeListItem,EmployeeListResponse,EmployeeReportResponse,CompanyAnalyticsResponse,EmployeeVulnerabilityProfileResponse,ColdStartTrainingRequest,ColdStartTrainingResponse)
 from backend.Employees.vulnerability_service import (get_employee_vulnerability_profile,)
+from backend.Models.cold_start_service import recommend_training, ModelUnavailableError
 
 router = APIRouter(prefix="/employees",tags=["Employees"],)
+
+@router.post(
+    "/training-recommendation",
+    response_model=ColdStartTrainingResponse,
+)
+def get_initial_training_recommendation(
+    profile: ColdStartTrainingRequest,
+    current_user=Depends(get_current_user),
+):
+    try:
+        prediction = recommend_training(profile.model_dump())
+    except ModelUnavailableError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Training recommendation model is unavailable.",
+        ) from exc
+    return ColdStartTrainingResponse(
+        employee_id=profile.employee_id,
+        recommended_initial_training_type=prediction["recommended_initial_training_type"],
+        ranking=prediction["ranking"],
+        disclaimer=(
+            "Synthetic cold-start recommendation based on role exposure; "
+            "it is not a measured statement of personal susceptibility."
+        ),
+    )
 
 @router.get("/", response_model=EmployeeListResponse)
 def get_company_employees(

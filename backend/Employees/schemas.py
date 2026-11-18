@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
+from typing import Literal
 
 class EmployeeListItem(BaseModel):
     employee_id: str
@@ -84,3 +85,42 @@ class EmployeeVulnerabilityProfileResponse(BaseModel):
     insufficient_data: bool
     confidence: str
     vulnerabilities: EmployeeVulnerabilityScores
+
+
+SeniorityLevel = Literal["Individual Contributor", "Manager", "Executive"]
+EmploymentType = Literal["Permanent", "Contractor"]
+WorkMode = Literal["Office", "Hybrid", "Remote"]
+CommunicationLevel = Literal["Low", "Medium", "High"]
+
+
+class ColdStartTrainingRequest(BaseModel):
+    """Company-known employee data available before any simulation."""
+
+    employee_id: str = Field(min_length=1, max_length=100)
+    name: str = Field(min_length=1, max_length=150)
+    email: str = Field(min_length=3, max_length=254)
+    department: str = Field(min_length=1, max_length=100)
+    job_role: str = Field(min_length=1, max_length=100)
+    location: str = Field(min_length=1, max_length=150)
+    preferred_language: str = Field(min_length=2, max_length=10)
+    seniority_level: SeniorityLevel
+    employment_type: EmploymentType
+    work_mode: WorkMode
+    handles_payments: bool
+    external_communication_level: CommunicationLevel
+    privileged_system_access: bool
+    age: int = Field(ge=18, le=80)
+    description: str = Field(min_length=1, max_length=2000)
+
+
+class ScamTypeScore(BaseModel):
+    scam_type: str
+    probability: float = Field(ge=0, le=1)
+
+
+class ColdStartTrainingResponse(BaseModel):
+    employee_id: str
+    recommended_initial_training_type: str
+    ranking: list[ScamTypeScore]
+    model_kind: Literal["synthetic_cold_start"] = "synthetic_cold_start"
+    disclaimer: str

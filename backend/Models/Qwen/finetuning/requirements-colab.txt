@@ -1,0 +1,7 @@
+transformers>=4.51,<5
+datasets>=3.5,<5
+accelerate>=1.6,<2
+bitsandbytes>=0.45,<0.50
+peft>=0.17,<0.22
+trl>=0.27,<0.29
+safetensors>=0.5,<1

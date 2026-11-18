@@ -17,6 +17,7 @@ ALLOWED_COLUMNS=REQUIRED_COLUMNS|{
     "phone",
     "location",
     "preferred_language",
+    "description",
 }
 
 EMAIL_PATTERN=re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -121,6 +122,10 @@ async def validate_employee_csv(file:UploadFile)->list[dict]:
 
         if len(employee["preferred_language"])>50:
             errors.append(f"Row {row_number}: preferred_language is too long.")
+            continue
+
+        if len(employee["description"])>2000:
+            errors.append(f"Row {row_number}: description is too long.")
             continue
 
         employee["email"]=normalized_email

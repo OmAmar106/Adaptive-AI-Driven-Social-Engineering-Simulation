@@ -16,6 +16,7 @@ from backend.Executions.event_service import record_behavior_event
 from backend.Executions.models import EmployeeSimulationResult, SimulationExecution
 from backend.Models.AI_model import AIModel
 from backend.Requests.models import RequestEmployee, SimulationRequest
+from backend.SMS.models import SimulatedSMS
 from .client import normalize_phone, send_sms
 from .models import TextBeeConversation, TextBeeMessage, TextBeeWebhookDelivery
 
@@ -113,11 +114,14 @@ def _decide_reply(inbound: str, history: list[TextBeeMessage]) -> str | None:
         "Decide whether a short SMS reply is needed. Never request passwords, OTPs, payment, "
         "or sensitive information. Never send links. Reply only with JSON containing "
         "reply_needed (boolean) and reply (string). If the employee opts out, reports, "
-        "or asks whether this is a simulation, set reply_needed to false.\n"
-        f"Conversation: {[(item.direction, item.body[:500]) for item in history[-6:]]}\n"
-        f"Latest employee reply: {inbound[:1000]}"
+        "or reports the message, set reply_needed to false. If they ask whether this "
+        "is a simulation, answer honestly and briefly.\n"
+        f"Conversation: {[(item.direction, item.body[:300]) for item in history[-3:]]}\n"
+        f"Latest employee reply: {inbound[:500]}"
     )
-    decision = json.loads(AIModel().response(prompt))
+    decision = json.loads(
+        AIModel().response(prompt, response_format={"type": "json_object"})
+    )
     reply = decision.get("reply") if isinstance(decision, dict) and decision.get("reply_needed") is True else None
     return reply if isinstance(reply, str) and 1 <= len(reply.encode("utf-8")) <= 9000 else None
 
@@ -133,7 +137,13 @@ def _send_ai_reply(result_id: str, inbound: str) -> None:
             .where(TextBeeMessage.result_id == result_id)
             .order_by(TextBeeMessage.created_at)
         ).all()
-        reply = _decide_reply(inbound, history)
+        try:
+            reply = _decide_reply(inbound, history)
+        except Exception:
+            reply = (
+                "Thanks for your response. This is an authorized security-awareness "
+                "exercise; please do not share passwords, OTPs, or sensitive information."
+            )
         if not reply:
             return
         batch_id = send_sms(conversation.phone, reply, conversation.device_id)
@@ -199,6 +209,15 @@ async def receive_webhook(request: Request, background_tasks: BackgroundTasks, d
             message.status = status
             if isinstance(sms_id, str):
                 message.textbee_sms_id = sms_id
+            simulated_sms = db.scalar(
+                select(SimulatedSMS).where(
+                    SimulatedSMS.result_id == message.result_id
+                )
+            )
+            if simulated_sms is not None:
+                simulated_sms.status = status.upper()
+                if status == "delivered":
+                    simulated_sms.delivered_at = datetime.now(timezone.utc)
             record_behavior_event(db, message.result_id, f"TEXTBEE_SMS_{status.upper()}", {"sms_batch_id": batch_id, "sms_id": sms_id})
         db.commit()
         return {"ok": True}

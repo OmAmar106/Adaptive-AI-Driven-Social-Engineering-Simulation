@@ -3,6 +3,8 @@ from sqlalchemy.orm import Session
 from backend.Employees.models import CompanyEmployee
 from backend.Requests.models import RequestEmployee
 from backend.Executions.models import (EmployeeSimulationResult, SimulationExecution, EmployeeBehaviorEvent,)
+from backend.SMS.models import SimulatedSMS
+from backend.TextBee.models import TextBeeMessage
 
 def list_company_employees(
     db: Session,
@@ -118,6 +120,30 @@ def get_employee_report(
     )
     pending = total - completed - failed
     result_ids = [result.result_id for result, execution in results]
+    sms_by_result = {}
+    sms_messages_by_result = {}
+    if result_ids:
+        sms_by_result = {
+            sms.result_id: sms
+            for sms in db.query(SimulatedSMS)
+            .filter(SimulatedSMS.result_id.in_(result_ids))
+            .all()
+        }
+        for message in (
+            db.query(TextBeeMessage)
+            .filter(TextBeeMessage.result_id.in_(result_ids))
+            .order_by(TextBeeMessage.created_at.asc())
+            .all()
+        ):
+            sms_messages_by_result.setdefault(message.result_id, []).append(
+                {
+                    "id": message.id,
+                    "direction": message.direction,
+                    "body": message.body,
+                    "status": message.status,
+                    "created_at": message.created_at,
+                }
+            )
     email_opens = sum(
         result.email_opened
         for result, execution in results
@@ -149,11 +175,27 @@ def get_employee_report(
         )
     history = []
     for result, execution in results:
+        sms = sms_by_result.get(result.result_id)
+        if execution.channel == "SMS":
+            delivery_status = sms.status if sms else (
+                "FAILED" if result.status == "FAILED" else "PENDING"
+            )
+        elif result.email_delivered is True:
+            delivery_status = "DELIVERED"
+        elif result.email_delivered is False or result.status == "FAILED":
+            delivery_status = "FAILED"
+        else:
+            delivery_status = "PENDING"
         history.append(
             {
                 "result_id": result.result_id,
                 "execution_id": execution.execution_id,
-                "scenario": execution.scenario,
+                "channel": execution.channel,
+                "delivery_status": delivery_status,
+                "scenario": (
+                    result.selected_scenario
+                    or execution.scenario
+                ),
                 "persuasion_technique": (
                     result.persuasion_technique
                     or execution.persuasion_technique
@@ -167,8 +209,16 @@ def get_employee_report(
                 "simulated_data_submitted": (
                     result.simulated_data_submitted
                 ),
+                "selection_reason": result.selection_reason,
                 "created_at": execution.created_at,
+                "opened_at": result.opened_at,
+                "clicked_at": result.clicked_at,
+                "reported_at": result.reported_at,
                 "completed_at": result.completed_at,
+                "sms_messages": sms_messages_by_result.get(
+                    result.result_id,
+                    [],
+                ),
             }
         )
 

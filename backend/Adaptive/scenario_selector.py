@@ -2,7 +2,8 @@ from backend.Employees.vulnerability_service import (get_employee_vulnerability_
 from backend.Employees.models import CompanyEmployee
 from backend.Executions.models import (SimulationExecution, EmployeeSimulationResult)
 from backend.Requests.models import RequestEmployee
-import random
+from backend.Models.cold_start_service import build_synthetic_profile, recommend_training
+from backend.TextBee.client import normalize_phone
 MINIMUM_CONFIDENCE = "MEDIUM"
 SCENARIO_CATALOG = {
     "urgency": {
@@ -39,6 +40,41 @@ ASSESSMENT_SCENARIOS = {
     }
     for key,value in SCENARIO_CATALOG.items()
 }
+
+MODEL_SCENARIO_MAP = {
+    "credential_phishing": "suspicious_link",
+    "business_impersonation": "authority",
+    "invoice_payment": "data_request",
+    "delivery_shipping": "urgency",
+    "tech_support": "authority",
+    "job_recruitment": "data_request",
+}
+
+SMS_PREFERRED_SCAM_TYPES = {
+    "delivery_shipping",
+    "job_recruitment",
+    "tech_support",
+}
+
+def recommend_scam_type(employee) -> str:
+    return recommend_training(
+        build_synthetic_profile(employee)
+    )["recommended_initial_training_type"]
+
+def choose_assessment_channel(employees) -> tuple[str, str]:
+    employee_list = list(employees)
+    if not employee_list:
+        raise ValueError("No employees available for channel selection.")
+    try:
+        for employee in employee_list:
+            normalize_phone(employee.phone or "")
+    except ValueError:
+        return "EMAIL", "Automatic selection used email because at least one employee has no valid phone number."
+    categories = [recommend_scam_type(employee) for employee in employee_list]
+    sms_votes = sum(category in SMS_PREFERRED_SCAM_TYPES for category in categories)
+    if sms_votes > len(categories) / 2:
+        return "SMS", f"Automatic selection used SMS for {sms_votes} of {len(categories)} model recommendations."
+    return "EMAIL", f"Automatic selection used email for {len(categories) - sms_votes} of {len(categories)} model recommendations."
 
 def get_latest_baseline_technique(
         db,
@@ -194,17 +230,16 @@ def select_adaptive_scenario(
 
 def assign_assessment_scenarios(employees):
     """
-    Assign employees randomly and as evenly as possible across the five assessment scenarios.
-    Each employee receives exactly one scenario.
+    Assign each employee from the cold-start model's top training category.
     """
     if not employees:
         raise ValueError("No employees available for assessment.")
-    employee_list = list(employees)
-    random.shuffle(employee_list)
-    scenario_keys = list(ASSESSMENT_SCENARIOS.keys())
     assignments = {}
-    for index, employee in enumerate(employee_list):
-        scenario_key = scenario_keys[index % len(scenario_keys)]
+    for employee in employees:
+        scam_type = recommend_scam_type(employee)
+        scenario_key = MODEL_SCENARIO_MAP.get(scam_type)
+        if scenario_key is None:
+            raise ValueError(f"Unsupported model training category: {scam_type}")
         scenario = ASSESSMENT_SCENARIOS[scenario_key]
         employee_id = employee.id
         assignments[employee_id] = {
@@ -213,8 +248,8 @@ def assign_assessment_scenarios(employees):
                 scenario["persuasion_technique"]
             ),
             "selection_reason": (
-                "Assigned as part of the initial five-scenario "
-                "organizational assessment."
+                f"Cold-start model selected {scam_type} from company-known "
+                "and synthetic profile fields."
             ),
         }
     return assignments

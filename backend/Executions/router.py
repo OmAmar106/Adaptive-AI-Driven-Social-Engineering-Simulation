@@ -19,8 +19,12 @@ from backend.Executions.schemas import (
 from backend.Jobs.queue import simulation_queue,email_queue
 from backend.Jobs.execution_tasks import run_simulation_execution
 from backend.Jobs.email_tasks import run_email_simulation
+from backend.Jobs.sms_tasks import run_sms_simulation
 from backend.Jobs.execution_status import refresh_execution_status
 from backend.Executions.event_schemas import BehaviorEventResponse
+from backend.Adaptive.scenario_selector import choose_assessment_channel
+from backend.SMS.models import SimulatedSMS
+from backend.TextBee.client import normalize_phone
 
 router = APIRouter(prefix="/executions", tags=["Executions"])
 
@@ -86,19 +90,38 @@ def launch_simulation(
             detail="Employee count does not match the submitted request.",
         )
 
+    if payload.channel == "SMS":
+        try:
+            for employee in employees:
+                normalize_phone(employee.phone or "")
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="Every employee must have a valid phone number for an SMS execution.",
+            ) from exc
+
     try:
+        execution_mode = "ASSESSMENT"
+        if payload.channel == "AUTO":
+            channel, channel_reason = choose_assessment_channel(employees)
+        else:
+            channel = payload.channel
+            channel_reason = f"Administrator selected {channel.lower()} delivery."
+        scenario = "Model-selected employee assessment"
+        persuasion_technique = "model_selected"
         execution = SimulationExecution(
             request_id=request_id,
             status="QUEUED",
-            assessment_mode=(payload.execution_mode == "ASSESSMENT"),
-            channel=payload.channel,
-            execution_mode=payload.execution_mode,
+            assessment_mode=True,
+            channel=channel,
+            channel_selection_reason=channel_reason,
+            execution_mode=execution_mode,
             total_employees=len(employees),
             completed_count=0,
             failed_count=0,
-            scenario=payload.scenario,
-            persuasion_technique=payload.persuasion_technique,
-            audience=payload.audience,
+            scenario=scenario,
+            persuasion_technique=persuasion_technique,
+            audience="employees",
             dry_run=payload.dry_run,
         )
 
@@ -111,7 +134,7 @@ def launch_simulation(
                 employee_id=employee.id,
                 status="QUEUED",
                 outcome="PENDING",
-                persuasion_technique=payload.persuasion_technique,
+                persuasion_technique=persuasion_technique,
             )
             for employee in employees
         ]
@@ -132,9 +155,9 @@ def launch_simulation(
         job = simulation_queue.enqueue(
             run_simulation_execution,
             execution.execution_id,
-            payload.scenario,
-            payload.persuasion_technique,
-            payload.audience,
+            scenario,
+            persuasion_technique,
+            "employees",
             payload.dry_run,
             job_timeout=300,
         )
@@ -239,12 +262,57 @@ def get_employee_results(
             status_code=404,
             detail="Execution not found.",
         )
-    results = db.scalars(
-        select(EmployeeSimulationResult).where(
-            EmployeeSimulationResult.execution_id == execution_id
+    rows = db.execute(
+        select(EmployeeSimulationResult, RequestEmployee, SimulatedSMS)
+        .join(
+            RequestEmployee,
+            RequestEmployee.id == EmployeeSimulationResult.employee_id,
         )
+        .outerjoin(
+            SimulatedSMS,
+            SimulatedSMS.result_id == EmployeeSimulationResult.result_id,
+        )
+        .where(EmployeeSimulationResult.execution_id == execution_id)
     ).all()
-    return results
+    response = []
+    for result, employee, sms in rows:
+        if execution.channel == "SMS":
+            delivery_status = sms.status if sms else (
+                "FAILED" if result.status == "FAILED" else "PENDING"
+            )
+        elif result.email_delivered is True:
+            delivery_status = "DELIVERED"
+        elif result.email_delivered is False or result.status == "FAILED":
+            delivery_status = "FAILED"
+        elif execution.dry_run and result.status == "COMPLETED":
+            delivery_status = "GENERATED"
+        else:
+            delivery_status = "PENDING"
+        response.append({
+            "result_id": result.result_id,
+            "employee_id": employee.employee_id,
+            "employee_name": employee.name,
+            "employee_email": employee.email,
+            "employee_phone": employee.phone,
+            "dry_run": bool(execution.dry_run),
+            "status": result.status,
+            "delivery_status": delivery_status,
+            "email_delivered": result.email_delivered,
+            "email_opened": result.email_opened,
+            "link_clicked": result.link_clicked,
+            "simulated_data_submitted": result.simulated_data_submitted,
+            "reported_phishing": result.reported_phishing,
+            "outcome": result.outcome,
+            "persuasion_technique": result.persuasion_technique,
+            "selected_scenario": result.selected_scenario,
+            "selected_persuasion_technique": result.selected_persuasion_technique,
+            "selection_reason": result.selection_reason,
+            "error_message": result.error_message,
+            "clicked_at": result.clicked_at,
+            "reported_at": result.reported_at,
+            "completed_at": result.completed_at,
+        })
+    return response
 
 @router.get(
     "/{execution_id}/events",
@@ -363,10 +431,7 @@ def retry_execution(
             detail="Saved execution configuration is incomplete.",
         )
     rows = db.execute(
-        select(
-            EmployeeSimulationResult,
-            RequestEmployee.email,
-        )
+        select(EmployeeSimulationResult, RequestEmployee)
         .join(
             RequestEmployee,
             RequestEmployee.id
@@ -382,7 +447,7 @@ def retry_execution(
             status_code=409,
             detail="No employee results found for retry.",
         )
-    is_assessment = execution.assessment_mode
+    is_assessment = execution.assessment_mode and execution.channel == "EMAIL"
 
     if is_assessment:
         from backend.Executions.models import SimulationEmailTemplate
@@ -396,8 +461,8 @@ def retry_execution(
         )
 
         failed_rows = [
-            (result, email)
-            for result, email in rows
+            (result, employee)
+            for result, employee in rows
             if result.status == "FAILED"
         ]
 
@@ -504,8 +569,8 @@ def retry_execution(
         retry_rows = failed_rows
     else:
         retry_rows = [
-            (result, email)
-            for result, email in rows
+            (result, employee)
+            for result, employee in rows
             if result.status == "FAILED"
         ]
 
@@ -527,11 +592,21 @@ def retry_execution(
     scheduled = 0
 
     try:
-        for result, email in retry_rows:
+        for result, employee in retry_rows:
+            if execution.channel == "SMS":
+                if not employee.phone:
+                    raise ValueError(
+                        f"Employee {employee.employee_id} has no phone number."
+                    )
+                task = run_sms_simulation
+                recipient = employee.phone
+            else:
+                task = run_email_simulation
+                recipient = employee.email
             email_queue.enqueue(
-                run_email_simulation,
+                task,
                 result.result_id,
-                email,
+                recipient,
                 execution.dry_run,
                 job_timeout=300,
             )

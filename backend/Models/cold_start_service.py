@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import random
 from functools import lru_cache
 from pathlib import Path
 
@@ -16,6 +18,43 @@ MODEL_INPUT_FEATURES = [
     "external_communication_level", "privileged_system_access", "age",
     "description",
 ]
+
+
+def build_synthetic_profile(employee) -> dict:
+    """Fill model-only fields deterministically from a submitted CSV employee."""
+    seed = int(hashlib.sha256(employee.employee_id.encode()).hexdigest()[:8], 16)
+    rng = random.Random(seed)
+    role = employee.job_role
+    role_lower = role.lower()
+    department = employee.department
+    department_lower = department.lower()
+    seniority = (
+        "Executive" if any(word in role_lower for word in ("executive", "director", "chief"))
+        else "Manager" if any(word in role_lower for word in ("manager", "lead", "head"))
+        else "Individual Contributor"
+    )
+    age_ranges = {
+        "Executive": (36, 60),
+        "Manager": (29, 55),
+        "Individual Contributor": (21, 50),
+    }
+    payment_role = any(word in role_lower for word in ("account", "finance", "payment", "procurement"))
+    privileged_role = any(word in role_lower for word in ("administrator", "security", "infrastructure", "devops"))
+    external_department = department_lower in {"sales", "human resources", "customer support"}
+    return {
+        "department": department,
+        "job_role": role,
+        "location": employee.location or "Not provided",
+        "preferred_language": employee.preferred_language or "en",
+        "seniority_level": seniority,
+        "employment_type": "Contractor" if rng.random() < 0.12 else "Permanent",
+        "work_mode": rng.choices(["Office", "Hybrid", "Remote"], weights=[35, 45, 20], k=1)[0],
+        "handles_payments": department_lower == "finance" or payment_role,
+        "external_communication_level": "High" if external_department else rng.choices(["Low", "Medium", "High"], weights=[35, 50, 15], k=1)[0],
+        "privileged_system_access": privileged_role or department_lower in {"it", "information technology"},
+        "age": rng.randint(*age_ranges[seniority]),
+        "description": getattr(employee, "description", None) or f"{role} in {department}, based in {employee.location or 'an unspecified location'}.",
+    }
 
 
 class ModelUnavailableError(RuntimeError):

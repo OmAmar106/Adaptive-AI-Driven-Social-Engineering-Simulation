@@ -1,0 +1,830 @@
+%% ==========================================================
+%% Adaptive AI Driven Social Engineering Simulation Framework
+%% B.Tech Project Report, IIIT Nagpur (2026)
+%% Compile with: pdflatex report.tex  (run twice, then once more
+%% for the table of contents / list of figures / list of tables)
+%% ==========================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ---------- Packages ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx} % Times-style academic typography
+\usepackage[a4paper,left=3.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=accentblue,citecolor=accentblue,urlcolor=accentblue]{hyperref}
+
+% ---------- Academic visual identity ----------
+\definecolor{ink}{HTML}{233249}
+\definecolor{accentblue}{HTML}{20527F}
+\definecolor{softblue}{HTML}{EDF3F8}
+\definecolor{rulegray}{HTML}{CCD5DE}
+\definecolor{muted}{HTML}{586779}
+\color{ink}
+\arrayrulecolor{rulegray}
+\onehalfspacing
+\setlength{\parindent}{0.65cm}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{3em}
+\setlist{topsep=5pt,itemsep=3pt,parsep=0pt,leftmargin=*}
+\captionsetup{font=small,labelfont={bf,color=accentblue},labelsep=period,justification=centering,skip=8pt}
+\captionsetup[table]{position=above}
+\captionsetup[figure]{position=below}
+\numberwithin{equation}{chapter}
+
+% ---------- Consistent chapter and section typography ----------
+\titleformat{\chapter}[display]
+  {\normalfont\color{accentblue}\bfseries}
+  {\large\MakeUppercase{\chaptertitlename}\enspace\thechapter}
+  {8pt}
+  {\Huge\color{ink}}
+  [\vspace{8pt}\titlerule]
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\color{ink}\bfseries}
+  {}{0pt}{\Huge}[\vspace{8pt}\color{accentblue}\titlerule]
+\titlespacing*{\chapter}{0pt}{-8pt}{28pt}
+\titleformat{\section}{\normalfont\color{accentblue}\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\color{ink}\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{6pt}
+
+% ---------- Restrained running header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}Adaptive AI-Driven Social Engineering Simulation Framework}
+\fancyhead[R]{\footnotesize\color{muted}IIIT Nagpur}
+\fancyfoot[C]{\footnotesize\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\footnotesize\color{muted}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Table helpers ----------
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\tablefont}{\small\singlespacing}
+
+% ---------- TikZ styles ----------
+\tikzset{
+  box/.style={draw=accentblue,rounded corners=3pt,fill=softblue,thick,
+              minimum width=3.1cm,minimum height=1.1cm,align=center,
+              font=\footnotesize,inner sep=3pt},
+  decision/.style={draw=orange!60!black,rounded corners=2pt,fill=orange!10,thick,
+              minimum width=4cm,minimum height=1.1cm,align=center,
+              font=\footnotesize},
+  good/.style={draw=green!40!black,rounded corners=2pt,fill=green!8,thick,
+              minimum width=3.6cm,minimum height=1.1cm,align=center,font=\footnotesize},
+  fallback/.style={draw=purple!60!black,rounded corners=2pt,fill=purple!8,thick,
+              minimum width=3.6cm,minimum height=1.1cm,align=center,font=\footnotesize},
+  >=Stealth
+}
+
+% ==========================================================
+\begin{document}
+% ==========================================================
+
+%% ---------------- Title page ----------------
+\pagenumbering{gobble}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering\singlespacing
+\vspace*{0.4cm}
+{\large\bfseries\color{accentblue} INDIAN INSTITUTE OF INFORMATION TECHNOLOGY, NAGPUR\par}
+\vspace{0.25cm}
+{\small\color{muted} Department of Computer Science and Engineering\par}
+\vspace{0.55cm}
+{\color{accentblue}\rule{0.8\textwidth}{1pt}\par}
+\vspace{1.15cm}
+{\small\bfseries\color{accentblue}\MakeUppercase{Bachelor of Technology Project Report}\par}
+\vspace{0.5cm}
+{\fontsize{23}{30}\selectfont\bfseries\color{ink} Adaptive AI-Driven\\[4pt] Social Engineering\\[4pt] Simulation Framework\par}
+\vspace{0.55cm}
+{\color{accentblue}\rule{0.25\textwidth}{2pt}\par}
+\vspace{0.75cm}
+{\normalsize Project report submitted in partial fulfillment of the requirements\\ for the degree of \textbf{Bachelor of Technology}\\ in \textbf{Computer Science and Engineering}\par}
+\vspace{0.95cm}
+{\small\color{muted}\MakeUppercase{Submitted by}\par}
+\vspace{0.25cm}
+\begin{tabular}{@{}ll@{}}
+\textbf{Kshitiz Kumar} & BT23CSE093\\[4pt]
+\textbf{Om Amar} & BT23CSE106\\[4pt]
+\textbf{Pranay Jain} & BT23CSE074\\[4pt]
+\textbf{Tanay Umre} & BT23CSE109
+\end{tabular}
+\vspace{0.9cm}
+
+{\small\color{muted}\MakeUppercase{Project Guide}\par}
+\vspace{0.15cm}
+{\large\bfseries Dr. Milind Penurkar\par}
+\vfill
+{\color{accentblue}\rule{0.8\textwidth}{0.7pt}\par}
+\vspace{0.25cm}
+{\small Indian Institute of Information Technology, Nagpur -- 441108, India\par}
+{\normalsize\bfseries 2026\par}
+\vspace{0.2cm}
+{\scriptsize\color{muted}\copyright\ Indian Institute of Information Technology, Nagpur (IIIT), 2026\par}
+\end{titlepage}
+
+%% ---------- Declaration 1 ----------
+\newpage
+\begin{center}
+{\large\bfseries Department of Computer Science and Engineering\\
+Indian Institute of Information Technology, Nagpur}\\[1.2cm]
+{\fontsize{20}{24}\bfseries Declaration}
+\end{center}
+\vspace{0.5cm}
+
+\noindent We, Kshitiz Kumar, Om Amar, Pranay Jain and Tanay Umre, hereby declare that this project work titled ``Adaptive AI Driven Social Engineering Simulation Framework'' is carried out by us in the Department of Computer Science and Engineering of Indian Institute of Information Technology, Nagpur. The work is original and has not been submitted earlier whole or in part for the award of any degree/diploma at this or any other Institution/University.
+
+\vspace{1cm}
+\begin{center}
+\tablefont
+\renewcommand{\arraystretch}{2.4}
+\begin{tabular}{|c|c|l|p{4cm}|}
+\hline
+\textbf{Sr.\ No.} & \textbf{Enrollment No.} & \textbf{Name} & \textbf{Signature}\\
+\hline
+1 & BT23CSE093 & Kshitiz Kumar & \\ \hline
+2 & BT23CSE106 & Om Amar & \\ \hline
+3 & BT23CSE074 & Pranay Jain & \\ \hline
+4 & BT23CSE109 & Tanay Umre & \\ \hline
+\end{tabular}
+\end{center}
+\vspace{1cm}
+\noindent Date: 19-11-2026
+
+%% ---------- Declaration 2 (plagiarism) ----------
+\newpage
+\begin{center}
+{\fontsize{20}{24}\bfseries Declaration}
+\end{center}
+\vspace{0.5cm}
+
+\noindent We, Kshitiz Kumar, Om Amar, Pranay Jain and Tanay Umre (Enrollment Nos.\ BT23CSE093, BT23CSE106, BT23CSE074, BT23CSE109), understand that plagiarism is defined as any one or the combination of the following:
+\begin{enumerate}
+  \item Uncredited verbatim copying of individual sentences, paragraphs or illustrations (such as graphs, diagrams, etc.) from any source, published or unpublished, including the internet.
+  \item Uncredited improper paraphrasing of pages or paragraphs (changing a few words or phrases, or rearranging the original sentence order).
+  \item Credited verbatim copying of a major portion of a paper (or thesis chapter) without clear delineation of who did or wrote what. (Source: IEEE, the institute, Dec.\ 2004)
+\end{enumerate}
+We have made sure that all the ideas, expressions, graphs, diagrams, etc.\ that are not a result of our own work, are properly credited. Long phrases or sentences that had to be used verbatim from published literature have been clearly identified using quotation marks. We affirm that no portion of our work can be considered as plagiarism and we take full responsibility if such complaint occurs. We understand fully well the guide of the thesis may not be in a position to check for possibility of such incidences of plagiarism in this body of work.
+
+\vspace{1cm}
+\begin{center}
+\tablefont
+\renewcommand{\arraystretch}{2.4}
+\begin{tabular}{|c|l|p{5cm}|}
+\hline
+\textbf{Sr.\ No.} & \textbf{Name} & \textbf{Signature}\\
+\hline
+1 & Kshitiz Kumar & \\ \hline
+2 & Om Amar & \\ \hline
+3 & Pranay Jain & \\ \hline
+4 & Tanay Umre & \\ \hline
+\end{tabular}
+\end{center}
+
+\vfill
+\noindent Department of Computer Science and Engineering\\
+IIIT, Nagpur\\
+Date: 19-11-2026
+
+%% ---------- Certificate ----------
+\newpage
+\begin{center}
+{\fontsize{20}{24}\bfseries Certificate}
+\end{center}
+\vspace{0.8cm}
+
+\noindent This is to certify that the project titled ``Adaptive AI Driven Social Engineering Simulation Framework'', submitted by Kshitiz Kumar, Om Amar, Pranay Jain and Tanay Umre in partial fulfillment of the requirements for the award of the degree of Bachelor of Technology in Computer Science and Engineering, IIIT Nagpur. The work is comprehensive, complete and fit for final evaluation.
+
+\vspace{1cm}
+\noindent Date: 19-11-2026
+
+\vspace{3cm}
+\noindent
+\begin{minipage}[t]{0.47\textwidth}
+\singlespacing
+\textbf{Dr.\ Milind Penurkar}\\
+Designation, Department of Computer Science and Engineering, IIIT Nagpur
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+\singlespacing
+\textbf{Dr.\ Milind Penurkar (Head of Department)}\\
+Designation, Department of Computer Science and Engineering, IIIT Nagpur
+\end{minipage}
+
+%% ---------- Front matter with roman numerals ----------
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+\chapter*{Acknowledgments}
+We express our sincere gratitude to our project supervisor, Dr.\ Milind, Department of Computer Science and Engineering, Indian Institute of Information Technology, Nagpur, for his continuous guidance, encouragement and valuable suggestions throughout this project. His insights into the direction of the work and his constructive feedback on the report were essential to its completion.
+
+We are thankful to the Head of the Department and to the faculty and staff of the Department of Computer Science and Engineering for providing the academic environment, laboratory facilities and administrative support that made this work possible. We also thank the Institute for giving us the opportunity to carry out this project as part of the B.Tech programme.
+
+We acknowledge the researchers whose published work on social engineering, phishing awareness and adaptive training formed the foundation of this project, and the developers of the open-source tools and libraries on which the framework is built. Finally, we thank our families and friends for their constant support and motivation.
+
+\chapter*{Abstract}
+Social engineering simulations help organisations examine how employees respond to suspicious messages without exposing them to a real attack. This project implements Aegis, a framework for authorised email and SMS simulation campaigns, behavioural event tracking, employee-level analytics, and history-based scenario selection. The backend uses FastAPI, SQLAlchemy, Redis and RQ to manage requests, queue executions and record interactions. Email scenarios use language-model generation, while SMS scenarios use templates. A separate cold-start recommendation model ranks six training categories using a histogram-based gradient boosting classifier. Its reproducible local benchmark, conducted on 1,000 synthetic profiles, achieved 92.10\% top-1 accuracy, 86.31\% macro F1 and 96.20\% Hit Rate@3 against synthetic labels. These scores establish agreement with the benchmark's label-generation rules, not improved employee security behaviour. The report documents the implemented components, their design and the recorded benchmark, and discusses published studies as context rather than claiming a direct effectiveness advantage.
+
+%% ---------- Contents ----------
+\clearpage
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchapaftersnum}{.}
+\setlength{\cftchapnumwidth}{2em}
+\tableofcontents
+
+\clearpage
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\cftfigpresnum}{Figure }
+\setlength{\cftfignumwidth}{5.5em}
+\listoffigures
+
+\clearpage
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\cfttabpresnum}{Table }
+\setlength{\cfttabnumwidth}{5.5em}
+\listoftables
+
+\clearpage
+\chapter*{List of Symbols, Abbreviations and Nomenclature}
+\addcontentsline{toc}{chapter}{List of Symbols, Abbreviations and Nomenclature}
+\begin{center}
+\tablefont
+\begin{tabularx}{\textwidth}{|l|L|}
+\hline
+\textbf{Symbol / Abbreviation} & \textbf{Meaning}\\ \hline
+AI & Artificial Intelligence\\ \hline
+API & Application Programming Interface\\ \hline
+CSV & Comma-Separated Values\\ \hline
+LLM & Large Language Model\\ \hline
+REST & Representational State Transfer\\ \hline
+RQ & Redis Queue\\ \hline
+SMS & Short Message Service\\ \hline
+SMTP & Simple Mail Transfer Protocol\\ \hline
+UI & User Interface\\ \hline
+$u$ & An employee\\ \hline
+$t$ & A scenario technique (urgency, authority, suspicious link, data request, reporting awareness)\\ \hline
+$T$ & Set of scenario techniques\\ \hline
+$n(u,t)$ & Number of completed, delivered simulations of technique $t$ for employee $u$\\ \hline
+$N(u)$ & Total number of completed, delivered simulations for employee $u$\\ \hline
+$w(o)$ & Weight assigned to outcome $o$\\ \hline
+$S(u,t)$ & Technique-specific susceptibility indicator\\ \hline
+$V(u)$ & Overall vulnerability indicator of employee $u$\\ \hline
+$t^{*}$ & Technique selected for the next adaptive scenario\\ \hline
+$\Sigma$ & Summation\\ \hline
+$\in$ & Belongs to\\ \hline
+\end{tabularx}
+\end{center}
+
+%% ==========================================================
+%% MAIN MATTER
+%% ==========================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%% ---------------- Chapter 1 ----------------
+\chapter{Introduction}
+
+\section{Background}
+A security system can block malicious files and suspicious network traffic, but it cannot make every decision for the people who use it. An employee may still need to judge whether an email is genuine, whether a link is safe, or whether a caller is really from an official department. Social engineering takes advantage of these ordinary moments of uncertainty. Instead of exploiting a flaw in software, an attacker uses trust, urgency or apparent authority to persuade someone to reveal information or take an unsafe action. Such attempts commonly arrive as phishing emails, smishing text messages or vishing phone calls.
+
+Empirical studies carried out inside real organisations show how strongly such attacks depend on the way a message is framed. In a simulation involving more than 56,000 employees of a multinational financial organisation, five phishing emails built on different persuasion principles produced clearly different response patterns, and demographic and organisational features further influenced who responded \cite{taib}. A study of nine simulated spear-phishing emails sent to 62,000 employees analysed the role of authority and urgency cues, and complemented the results with focus groups on how the work environment affects susceptibility \cite{williams}. These findings indicate that susceptibility is not uniform: it varies with the tactic used, the person targeted and the context in which the message arrives.
+
+A realistic simulation gives an organisation a chance to observe these choices without exposing employees to a genuine attack. The exercise is only worthwhile, however, when it is authorised, safe and followed by feedback that helps people learn. Our project adds a further step: it uses what happened in previous exercises to decide which kind of scenario would be most useful for an employee next.
+
+\section{Problem Statement}
+Standard phishing-awareness exercises often apply similar scenarios to an entire group. This project addresses the engineering problem of coordinating authorised email and SMS simulations, recording employee responses, summarising technique-specific indicators and using that history to select subsequent scenarios. It also implements a cold-start classifier that ranks training categories when an employee has limited behavioural history.
+
+\section{Motivation}
+Finishing an annual awareness course does not necessarily mean that an employee will recognise a suspicious message during a busy workday. Organisations need to understand how people respond when the situation feels real. By observing actions such as opening a message, clicking a safe training link, responding to a fictional request or reporting something suspicious, a simulation can provide a more meaningful picture of where additional guidance may help.
+
+The next exercise can then address the pattern that matters most. For example, someone who repeatedly reacts to an urgent deadline might learn more from a carefully designed urgency scenario and a short explanation of the warning signs than from another generic quiz. Generative AI makes it easier to vary these examples, but that flexibility must be paired with strict content checks. Together, these needs motivate the adaptive, multi-channel framework developed in this project.
+
+\section{Objectives}
+The implemented system is organised around these objectives:
+\begin{enumerate}
+ \item Manage authorised simulation requests, approvals, and employee assignments.
+ \item Execute email and SMS scenarios and record supported interaction events.
+ \item Maintain employee-level behavioural summaries and vulnerability indicators.
+ \item Select subsequent scenarios using observed technique-specific history.
+ \item Rank six cold-start training categories using the implemented classifier.
+ \item Present campaign and analytical information through application services and the dashboard.
+\end{enumerate}
+
+\section{Scope of the Work}
+Aegis contains email and SMS execution paths. The email path includes language-model-generated scenario content; the SMS path uses templates. Supported event data includes delivery, opens or views, clicks, reports, simulated submissions, completion states and timestamps. The backend maintains employee and organisation analytics, asynchronous queues and an adaptive scenario selector. The cold-start model provides ranked recommendations across six categories. The evaluation presented in this report is restricted to the reproducible synthetic-label benchmark and local in-process timing measurements.
+
+\section{Significant Contributions}
+\begin{itemize}
+ \item Backend execution paths for authorised email and SMS simulation campaigns with recorded events.
+ \item A history-based technique selector using urgency, authority, links, simulated submission and reporting indicators.
+ \item A six-class gradient-boosting cold-start recommender with ranked probabilities.
+ \item Redis/RQ background execution and retry/failure handling.
+ \item A reproducible synthetic-label benchmark reporting classification quality and local processing performance.
+\end{itemize}
+
+\section{Organization of the Report}
+Chapter 2 reviews the published literature. Chapter 3 describes the data model, architecture and scenario-selection logic. Chapter 4 documents the implemented modules. Chapter 5 reports the completed benchmark and compares the scope of its evidence with published training studies. Chapter 6 summarises the completed work.
+
+%% ---------------- Chapter 2 ----------------
+\chapter{Literature Review}
+This chapter reviews published work relevant to the project. The literature is grouped into social engineering and persuasion, personalised phishing training, adaptive learning in cybersecurity, simulation-based assessment, the use of artificial intelligence and large language models in security training, and related social engineering research. The chapter closes with a comparison of the reviewed work and the relevant technical context for this framework.
+
+\section{Social Engineering and Persuasion Principles}
+Social engineering attacks work by exploiting established psychological cues that raise the credibility of a message and reduce careful evaluation. Taib et al.\ carried out a phishing simulation with about 56,000 participants in a multinational financial organisation, with the hypothesis that cultural and contextual factors influence employee vulnerability \cite{taib}. They crafted five emails based on three of Cialdini's persuasion principles, used alone and in combination, and found that social proof was the most effective attack vector, followed by authority and scarcity. They also examined the results against demographic and organisational features and reported both click-through rates and reporting rates, which shows that reporting behaviour is as informative for training design as clicking behaviour \cite{taib}.
+
+Williams, Hinds and Joinson studied spear phishing in a workplace setting using a mixed-methods approach \cite{williams}. In the first study, nine simulated spear-phishing emails sent to 62,000 employees over six weeks were rated according to the presence of authority and urgency influence techniques. In the second, six focus groups in another organisation explored whether further factors in the work environment affect susceptibility. The work shows that the influence techniques embedded in a message, together with the situation of the recipient, shape how employees respond, and it supports the view that scenario design should be technique-aware \cite{williams}. Both studies provide the conceptual basis for the five-technique scenario model used in this project.
+
+\section{Personalised Phishing Training}
+Because susceptibility differs between individuals, several researchers have asked whether training should be personalised. Sch\"oni et al.\ evaluated a personalised phishing training in which users were categorised by variables related to phishing proficiency, such as knowledge and phishing detection ability, and then received tailored training content \cite{schoni1}. The work set out to test whether presenting different training elements increases effectiveness and whether a single aggregate score is suitable as the basis for the classification. The authors noted that standard training treats all users alike and therefore neglects individual differences \cite{schoni1}.
+
+In a follow-up study, Sch\"oni et al.\ assigned 342 participants either to a personalised training or to a random training variant \cite{schoni2}. The personalisation relied on a phishing proficiency score computed from detection ability, knowledge and security attitude. After the training, participants showed greater proficiency and more favourable security attitudes, and these effects were strongest in the personalised condition. Personalised training also brought groups of different initial proficiency to a comparable level after training, and the authors derived recommendations for assigning users to suitable training programmes \cite{schoni2}. These results justify using measured user characteristics as the basis for choosing what a user sees next, which is the central idea of the adaptive component of this project. Where the cited studies personalise on proficiency scores gathered in controlled studies, the present framework personalises on behavioural evidence gathered from repeated simulations in the organisation.
+
+\section{Adaptive Learning in Cybersecurity Training}
+Adaptive learning adjusts the learning path to the learner instead of delivering the same material to everyone. Seda et al.\ observed that adaptive learning is well established in programming education but rarely used in cybersecurity education, and presented one of the early investigations of its use in security training \cite{seda}. They first analysed the performance of 95 students in 12 hands-on training sessions and found that fewer than half of the students completed the training without displaying a solution. On that basis they proposed a tutor model that assigns the most suitable task to each student, considering proficiency before and during a session, and evaluated it in a case study with 24 participants. The adaptive format did not overwhelm students in the way the static format did, and it allowed entry into alternative, easier phases \cite{seda}.
+
+Adamu et al.\ present CyberSense AI, a behaviour-driven adaptive cybersecurity education framework that combines a personalised learning engine, an interactive phishing simulation module and a real-time threat-intelligence component driven by a machine-learning model based on XGBoost \cite{adamu}. The adaptive mechanism is modelled with a knowledge-state representation and a reinforcement-inspired update rule that aligns question difficulty with user proficiency. A controlled pre-test and post-test study with 60 participants, divided into a control and an experimental group, was used for validation, and the behavioural analytics reported a monotonic improvement across simulation sessions and a progressive reduction in false-negative rates \cite{adamu}. This work is close in spirit to the present project because it joins simulation, behavioural analytics and adaptation. The present framework differs in focusing on organisational social engineering across several channels and in selecting the next scenario from technique-specific behavioural indicators.
+
+\section{Simulation-Based Assessment and Awareness Programmes}
+Several studies use simulation to expose human vulnerabilities in realistic settings. B\'any\'asz et al.\ combined a phishing simulation with a physical security audit in a Hungarian organisation \cite{banyasz}. The on-site audit identified more than fifty significant vulnerabilities across eight risk categories, including unsecured data storage devices and visible passwords, which shows that human-factor weaknesses extend beyond the digital channel. The work underlines the importance of assessing behaviour and procedures together and supports the inclusion of verification and reporting behaviour as measured outcomes in this project \cite{banyasz}.
+
+Blancaflor et al.\ simulated phishing attacks through social media using the open-source Zphisher tool on a Kali Linux system, cloning an e-wallet platform in order to assess the behaviour of college students towards hidden malicious links \cite{blancaflor}. Their study shows how easily convincing lures can be produced with freely available tools and why systematic, ethical simulation is needed to measure real susceptibility. In contrast to tool-based demonstrations of this kind, the present framework restricts content to fictional identities and safe training links and does not collect credentials.
+
+At the level of programme design, Higashino proposed the design of an anti-phishing training system developed in collaboration with multiple organisations \cite{higashino}. Collaborative designs of this type emphasise that awareness infrastructure benefits from shared, reusable components and from consistent measurement across organisations, an aim reflected in the reporting and analytics modules of the framework presented here.
+
+\section{Artificial Intelligence and Large Language Models in Security Training}
+Artificial intelligence is increasingly used to personalise and to generate security training content. Tinga et al.\ designed and evaluated an AI-personalised gamified website that aims to raise cybersecurity awareness among business management students, and describe a scalable framework for integrating AI and gamification into business education \cite{tinga}. Their work illustrates that personalisation engines can be combined with engaging delivery formats.
+
+The literature illustrates uses of AI in personalised security education. Aegis uses language-model-generated text in its email path and predefined templates in its SMS path.
+
+\section{Voice-Based and Multi-Channel Social Engineering}
+Voice-based phishing is less often included in organisational awareness programmes than email. Hashmi et al.\ designed an intervention that trains users to recognise the persuasion principles used by vishing callers \cite{hashmi}. The training was delivered through a WhatsApp chatbot with example audio recordings and exercises on how a scammer uses authority. Fifty university students took the persuasion-principles training and were later called in a simulated vishing exercise, together with a control group of fifty students who received a general awareness training. Among participants who answered the call, 47.6 per cent of the persuasion group and 55.2 per cent of the control group were deceived \cite{hashmi}. The result suggests that teaching the underlying persuasion principles can help in the voice channel, while also showing that a considerable share of users remains vulnerable after a single training session, which supports repeated and adaptive exposure.
+
+\section{Summary of Reviewed Work and Research Gap}
+Table~\ref{tab:lit} summarises the reviewed work. The studies establish four points: susceptibility depends on the persuasion technique and on the person \cite{taib}, \cite{williams}; personalised training can outperform a uniform one \cite{schoni1}, \cite{schoni2}; adaptive learning is promising in cybersecurity education \cite{seda}, \cite{adamu}; and AI can support the generation and personalisation of training material \cite{tinga}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of the reviewed literature}\label{tab:lit}
+\tablefont
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{4.3cm}|L|}
+\hline
+\textbf{Ref.} & \textbf{Focus} & \textbf{Setting or method} & \textbf{Relevance to this project}\\ \hline
+\cite{taib} & Persuasion principles in phishing & Simulation with about 56,000 employees; five emails & Technique-specific susceptibility; click and report rates\\ \hline
+\cite{williams} & Spear phishing in the workplace & Nine emails to 62,000 employees; six focus groups & Authority and urgency cues; work-environment factors\\ \hline
+\cite{schoni1} & Personalised phishing training & Users grouped by knowledge and detection skill & Personalising on measured user characteristics\\ \hline
+\cite{schoni2} & Personalised versus random training & Online study with 342 participants & Evidence that personalisation improves outcomes\\ \hline
+\cite{hashmi} & Vishing and persuasion principles & WhatsApp chatbot training; simulated call; 50 + 50 students & Persuasion principles in related social engineering research\\ \hline
+\cite{seda} & Adaptive hands-on security training & Tutor model; case study with 24 participants & Adaptive path assignment in security education\\ \hline
+\cite{adamu} & Behaviour-driven adaptive framework & XGBoost model; pre/post study with 60 participants & Linking simulation, analytics and adaptation\\ \hline
+\cite{banyasz} & Phishing simulation and physical audit & Hungarian organisation; eight risk categories & Human-factor assessment beyond email\\ \hline
+\cite{blancaflor} & Social media phishing simulation & Zphisher on Kali Linux; college students & Hidden-link susceptibility; need for safe simulation\\ \hline
+\cite{higashino} & Multi-organisation training design & System design & Shared infrastructure and consistent measurement\\ \hline
+\cite{tinga} & AI-personalised gamified education & Website design and evaluation & AI personalisation of awareness content\\ \hline
+\end{tabularx}
+\end{table}
+
+Several gaps remain. First, most studies address one channel, typically email, whereas real attackers combine email and text messages. Second, adaptation in the reviewed work is usually based on knowledge scores or quiz performance rather than on technique-specific behaviour observed in repeated organisational simulations. Third, few works describe an operational pipeline that covers authorisation, asynchronous delivery, event tracking, scoring and follow-up selection in a single system, together with explicit safety constraints on generated content.
+
+\section{Relationship to the Reviewed Work}
+The reviewed work motivates technique-aware simulations and personalised training. Aegis implements email and SMS simulation paths, behavioural event recording, history-based scenario selection and a separate cold-start category recommender. Its measured results concern synthetic-label classification and local service timing; the behavioural results reported in the literature belong to the cited studies.
+
+%% ---------------- Chapter 3 ----------------
+\chapter{System Design and Methodology}
+
+\section{Design Overview}
+The framework follows a simple idea: each simulation should help inform the next one. An organisation first approves a campaign and identifies the employees who may participate. The platform then assigns scenarios, delivers them through the chosen channel and records the responses. These observations contribute to the history-based scenario selector. Five requirements shape the design. Authorisation and controlled content keep the exercises safe; consistent event records make outcomes measurable; technique-level indicators support adaptation; background jobs help the system handle larger campaigns; and stored approvals and execution histories make decisions traceable.
+
+\section{Design Principles and Ethical Safeguards}
+Because simulations imitate real attacks, the framework embeds a set of safeguards as functional requirements rather than as optional guidelines.
+\begin{itemize}
+  \item \textbf{Authorisation first.} A campaign cannot be launched until an administrator has reviewed and approved the request and the requesting organisation has confirmed authorisation for the selected employees.
+  \item \textbf{Fictional and safe content.} Scenarios use fictional identities and placeholder training links. They never ask for passwords, one-time passcodes, financial details or other sensitive information.
+  \item \textbf{Minimal data collection.} Only behavioural events needed for analysis are stored, such as delivery, open, click, report and reply, together with timestamps.
+  \item \textbf{Learning, not punishment.} Outcomes inform scenario selection and the available analytics. Reporting of a simulation is treated as a desirable behaviour.
+  \item \textbf{Human oversight.} Administrators review requests, scenario settings and results, and adaptive selection is bounded by predefined safe rules.
+  \item \textbf{Transparency.} Confidence labels accompany every vulnerability indicator so that conclusions are not drawn from too little evidence.
+\end{itemize}
+
+\section{Simulation and Analysis Workflow}
+The implemented workflow covers request approval, employee assignment, scenario preparation, queued email or SMS execution, event capture and analytics. Stored observations feed the history-based scenario selector. For employees without history, the separate cold-start classifier produces a ranked list of training categories. Figure~\ref{fig:workflow} summarises the principal data flow.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[node distance=7mm and 10mm,>=Stealth]
+ \node[box] (a) {Approved campaign};
+ \node[box,right=of a] (b) {Assign scenarios};
+ \node[box,right=of b] (c) {Email / SMS execution};
+ \node[box,below=of c] (d) {Event tracking};
+ \node[box,left=of d] (e) {Employee analytics};
+ \node[box,left=of e] (f) {History-based selection};
+ \draw[->,thick] (a)--(b); \draw[->,thick] (b)--(c); \draw[->,thick] (c)--(d);
+ \draw[->,thick] (d)--(e); \draw[->,thick] (e)--(f);
+\end{tikzpicture}
+\caption{Implemented campaign execution and behavioural analysis flow}\label{fig:workflow}
+\end{figure}
+
+\section{System Architecture}
+The architecture follows a layered design, shown in Figure~\ref{fig:arch}. The presentation layer is a React dashboard. The application layer exposes REST services for authentication, campaign approval, execution control, analytics and reporting. Long-running work is not performed inside web requests. Instead, executions are placed in a queue and processed by background workers, which communicate with the scenario engine, the delivery channels and the database. The analytics services use stored events to produce employee-level indicators and scenario-selection inputs.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \tikzset{lay/.style={draw,rounded corners=2pt,thick,align=center,font=\footnotesize\bfseries,minimum height=1.1cm}}
+  \node[lay,fill=orange!12,draw=orange!60!black,minimum width=12.4cm] (pres) at (5.4,0)
+    {Presentation Layer: React + TypeScript dashboard (admin and employee views)};
+  \node[lay,fill=blue!8,draw=blue!50!black,minimum width=12.4cm,minimum height=1.4cm] (app) at (5.4,-2)
+    {Application Layer: FastAPI REST services\\Authentication $|$ Campaign approval $|$ Execution control $|$ Analytics $|$ Reporting};
+  \node[lay,fill=green!8,draw=green!40!black,minimum width=3.6cm,minimum height=1.4cm,font=\footnotesize] (redis) at (1.55,-4.1)
+    {Redis + RQ\\background workers\\(asynchronous delivery)};
+  \node[lay,fill=green!8,draw=green!40!black,minimum width=3.6cm,minimum height=1.4cm,font=\footnotesize] (scen) at (5.4,-4.1)
+    {Scenario engine\\email LLM +\\scenario selection};
+  \node[lay,fill=green!8,draw=green!40!black,minimum width=3.6cm,minimum height=1.4cm,font=\footnotesize] (ana) at (9.3,-4.1)
+    {Analytics engine\\scoring, confidence,\\recommendations};
+  \node[lay,fill=purple!8,draw=purple!60!black,minimum width=2.9cm,minimum height=1.4cm,font=\footnotesize] (em) at (0,-6.3) {Email\\SMTP + tracking};
+  \node[lay,fill=purple!8,draw=purple!60!black,minimum width=2.9cm,minimum height=1.4cm,font=\footnotesize] (sm) at (3.1,-6.3) {SMS\\TextBee + webhooks};
+  \node[lay,fill=gray!12,draw=gray!60!black,minimum width=2.9cm,minimum height=1.4cm,font=\footnotesize] (db) at (9.3,-6.3) {Relational DB\\(SQLAlchemy)};
+  \draw[->,thick,accentblue] (pres) -- (app);
+  \draw[->,thick,accentblue] (app.south) ++(-3.85,0) -- (redis.north);
+  \draw[->,thick,accentblue] (app.south) ++(0,0) -- (scen.north);
+  \draw[->,thick,accentblue] (app.south) ++(3.9,0) -- (ana.north);
+  \draw[->,thick,accentblue] (redis.south) -- (em.north);
+  \draw[->,thick,accentblue] (scen.south) -- (sm.north);
+  \draw[->,thick,accentblue] (ana.south) -- (db.north);
+  \node[font=\footnotesize\itshape] at (4.65,-7.4) {Delivery channels and persistence layer};
+\end{tikzpicture}
+\caption{Layered architecture of the framework}\label{fig:arch}
+\end{figure}
+
+Table~\ref{tab:tech} lists the technologies used for each part of the system.
+
+\begin{table}[!htbp]
+\centering
+\caption{Technologies and methods used in the framework}\label{tab:tech}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|L|}
+\hline
+\textbf{Area} & \textbf{Technologies and methods}\\ \hline
+Backend API & Python, FastAPI, Pydantic\\ \hline
+Data persistence & SQLAlchemy and a relational database\\ \hline
+Background processing & Redis and RQ workers\\ \hline
+AI-assisted content generation & Language model for email scenarios; templates for SMS\\ \hline
+Email simulation & SMTP delivery, unique tracking links, open tracking and reply correlation\\ \hline
+SMS simulation & TextBee gateway and signed webhook processing\\ \hline
+Adaptive analytics & Behavioural scoring, confidence thresholds and scenario-selection policies\\ \hline
+Frontend & React, TypeScript, Vite and Tailwind CSS\\ \hline
+Deployment & Docker and Docker Compose\\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Data Model}
+The relational data model stores the information needed to run, audit and analyse campaigns. Table~\ref{tab:entities} summarises the principal entities. Separating a simulation request from its executions allows the same approved request to be launched or retried while keeping a complete history, and storing one result record per employee per execution allows outcomes to be aggregated by employee, scenario technique, channel or organisation.
+
+\begin{table}[!htbp]
+\centering
+\caption{Principal entities of the data model}\label{tab:entities}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|L|}
+\hline
+\textbf{Entity} & \textbf{Purpose and main attributes}\\ \hline
+Organisation & Requesting company, administrators and authorisation confirmation\\ \hline
+Employee & Identity, contact details for the permitted channels, department and role\\ \hline
+Simulation request & Objective, target employees, channel, settings, approval status\\ \hline
+Execution & A launched instance of an approved request with status, timing and retry information\\ \hline
+Execution result & Per-employee record with assigned technique, delivery state and outcome\\ \hline
+Behavioural event & Timestamped delivery, open, click, report, reply or simulated-submission event\\ \hline
+Vulnerability profile & Technique-specific indicators, sample size and confidence level\\ \hline
+Scenario template & Generated and validated content, technique label and channel\\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Scenario Generation}
+
+\subsection{Scenario techniques}
+Every scenario is labelled with one persuasion technique. Five techniques are supported, listed in Table~\ref{tab:tech5}. The set covers both the cues that attackers use to pressure a victim (urgency and authority), the action they seek (following a link or providing data), and the desired defensive behaviour (reporting).
+
+\begin{table}[!htbp]
+\centering
+\caption{Scenario techniques used in assessment and adaptive modes}\label{tab:tech5}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|L|>{\raggedright\arraybackslash}p{3.8cm}|}
+\hline
+\textbf{Technique} & \textbf{Description of the simulated cue} & \textbf{Primary behaviour measured}\\ \hline
+Urgency & Message stresses a short deadline or time pressure & Response under time pressure\\ \hline
+Authority & Message appears to come from a manager or an official function & Compliance with apparent authority\\ \hline
+Suspicious link & Message invites the recipient to follow a link & Link click\\ \hline
+Data request & Message asks for information (fictional, never real credentials) & Simulated data submission\\ \hline
+Reporting awareness & Message is a clearly questionable item for which reporting is the safe action & Report to the security team\\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Email generation and SMS templates}
+The email content-generation path uses a hosted language model. The SMS content path uses predefined templates. Scenario and technique metadata are retained for execution records and subsequent analysis.
+
+\section{Assessment Mode and Adaptive Mode}
+The framework operates in two modes. In assessment mode the employees of a campaign are distributed across the five predefined techniques, so that every technique is represented in the group and a baseline of behaviour is obtained. In adaptive mode the system retrieves the history of each employee and chooses a technique using the evidence available. Figure~\ref{fig:decision} shows the decision flow.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \node[box,minimum width=4.2cm] (s) at (0,0) {Employee selected for\\adaptive campaign};
+  \node[box,minimum width=5cm] (h) at (0,-1.7) {Retrieve completed, delivered\\simulation history};
+  \node[decision] (d) at (0,-3.5) {Enough evidence?\\(at least 3 simulations)};
+  \node[good] (c) at (-3.6,-5.5) {Compute indicators:\\urgency, authority, link click,\\data submission, reporting};
+  \node[fallback] (f) at (3.6,-5.5) {Use predefined balanced\\fallback scenario;\\mark confidence LOW};
+  \node[good] (r) at (-3.6,-7.4) {Rank techniques by measured\\susceptibility; exclude latest\\used technique if possible};
+  \node[box,minimum width=4.6cm] (g) at (0,-9.2) {Generate and validate\\selected scenario};
+  \draw[->,thick,accentblue] (s) -- (h);
+  \draw[->,thick,accentblue] (h) -- (d);
+  \draw[->,thick,accentblue] (d.south west) -- node[above left,font=\footnotesize\itshape]{yes} (c.north);
+  \draw[->,thick,accentblue] (d.south east) -- node[above right,font=\footnotesize\itshape]{no} (f.north);
+  \draw[->,thick,accentblue] (c) -- (r);
+  \draw[->,thick,accentblue] (r.south) -- (g.west);
+  \draw[->,thick,accentblue] (f.south) to[out=-90,in=0] (g.east);
+\end{tikzpicture}
+\caption{Decision flow of adaptive scenario selection}\label{fig:decision}
+\end{figure}
+
+When the employee has enough completed and delivered simulations, the system computes indicators for urgency, authority, link-click, data-submission and reporting behaviour, ranks the techniques by measured susceptibility and selects the highest-ranked one, avoiding the technique used in the employee's latest completed assessment whenever an alternative exists. When history is limited, a predefined balanced fallback is used and the confidence is marked low. This rule-based policy is deliberately interpretable: an administrator can always see why a scenario was chosen.
+
+\section{Behavioural Scoring and Confidence}
+
+\subsection{Outcome weights}
+Each completed, delivered simulation ends in one outcome. To compute indicators, outcomes are mapped to weights that increase with the severity of the unsafe interaction. Table~\ref{tab:weights} gives the default weights; they are configurable so that an organisation can adjust them to its own risk policy.
+
+\begin{table}[!htbp]
+\centering
+\caption{Outcome categories and default weights}\label{tab:weights}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4cm}|L|c|}
+\hline
+\textbf{Outcome} & \textbf{Meaning} & \textbf{Weight $w$}\\ \hline
+Reported & Employee reported the simulation as suspicious & 0.00\\ \hline
+Ignored or opened only & Message opened or viewed, no further action & 0.25\\ \hline
+Clicked link & Employee followed the training link & 0.60\\ \hline
+Submitted simulated data & Employee entered fictional data on the training page or replied with it & 1.00\\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Indicators and selection rule}
+Let $n(u,t)$ be the number of completed, delivered simulations of technique $t$ for employee $u$, and $w(o)$ the weight of the outcome $o$ of a simulation. The technique-specific susceptibility indicator is the mean weight:
+\begin{equation}
+S(u,t) = \frac{1}{n(u,t)} \sum_{i=1}^{n(u,t)} w(o_i)
+\end{equation}
+The overall vulnerability indicator of an employee over all $N(u)$ completed simulations is:
+\begin{equation}
+V(u) = \frac{1}{N(u)} \sum_{j=1}^{N(u)} w(o_j)
+\end{equation}
+In adaptive mode, the next technique is chosen from the set $T$ of techniques excluding the latest used technique $t_{\text{last}}$, whenever more than one technique exists in the evidence:
+\begin{equation}
+t^{*} = \underset{t \in T \setminus \{t_{\text{last}}\}}{\arg\max}\; S(u,t)
+\end{equation}
+Ties are resolved in favour of the technique with the least recent exposure. For the reporting dimension, a low report rate raises the priority of the reporting-awareness technique.
+
+\subsection{Confidence levels}
+An indicator based on few observations can be misleading. The system therefore attaches a confidence label to each employee profile according to the number of completed, delivered simulations: fewer than three simulations give low confidence, three to nine give medium confidence, and ten or more give high confidence. Low-confidence profiles trigger the fallback scenario, and dashboards show the label next to every indicator.
+
+\section{Recommendation Output}
+The history-based selector returns a subsequent scenario technique from previously recorded outcomes. Separately, the cold-start recommendation service ranks six available training categories using profile inputs. These are recommendation outputs; the implementation evidence does not establish an automatic end-to-end delivery and measured improvement loop for learning content.
+
+%% ---------------- Chapter 4 ----------------
+\chapter{System Modules and Features}
+The architecture described in Chapter 3 is implemented through a set of connected modules. Some handle the work that administrators see, such as approving campaigns and reviewing reports. Others run behind the scenes, generating scenarios, delivering messages, recording interactions and updating employee profiles. This chapter explains how those responsibilities are divided and how the modules work together through the application services, job queue and database.
+
+\section{Campaign and Administration Module}
+This module manages campaign requests, approval, authorisation, target groups, execution settings and campaign status. A company submits a simulation request with the list of employees. An administrator reviews the request and approves it, and an authorisation confirmation is required before launch. The lifecycle of an execution is shown in Figure~\ref{fig:lifecycle}. A request moves from requested to approved; a launched execution is queued, then running, and finishes as completed or failed. Failed executions that are eligible for another attempt are retried by the queue.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,transform shape]
+  \tikzset{st/.style={box,minimum width=2.4cm,minimum height=1cm,font=\footnotesize\bfseries}}
+  \node[st] (rq) at (0,0) {Requested};
+  \node[st] (ap) at (3,0) {Approved};
+  \node[st] (qu) at (6,0) {Queued};
+  \node[st] (ru) at (9,0) {Running};
+  \node[st] (co) at (9,-2.6) {Completed};
+  \node[st] (fa) at (6,-2.6) {Failed};
+  \node[st] (re) at (3,-2.6) {Retry};
+  \draw[->,thick,accentblue] (rq) -- (ap);
+  \draw[->,thick,accentblue] (ap) -- (qu);
+  \draw[->,thick,accentblue] (qu) -- (ru);
+  \draw[->,thick,accentblue] (ru) -- (co);
+  \draw[->,thick,accentblue] (ru.south west) -- (fa.north east);
+  \draw[->,thick,accentblue] (fa) -- (re);
+  \draw[->,thick,dashed,orange!60!black] (re.north) to[out=90,in=-150] (qu.south west);
+\end{tikzpicture}
+\caption{Lifecycle states of a simulation execution}\label{fig:lifecycle}
+\end{figure}
+
+Authentication protects the administrator and employee interfaces, and every state change is stored with its time so that the history of a campaign can be audited.
+
+\section{Employee Management Module}
+The employee module maintains employee records, supports bulk import from a comma-separated file and associates the participants of a campaign with organisation-level employee profiles. Contact details are stored only for the channels that an organisation has authorised. The module also records department and role so that results can be aggregated for reporting.
+
+\section{Scenario Generation Module}
+The scenario component prepares email and SMS content for the selected technique. Email uses a language-model generation path; SMS uses predefined content templates. For email, the generated content contains a subject and body. SMS messages are supplied through templates. The module can fall back to stored templates so that a campaign is never blocked by the availability of the model service.
+
+\section{Email Simulation Module}
+The email module delivers authorised simulation emails through the configured SMTP service. It personalises the recipient name and inserts a unique tracking link and an open-tracking image for each recipient. When the recipient opens the message, follows the link or reports the message, the corresponding event is stored. An optional reply check correlates incoming replies with the original message so that simulated data submissions by reply can be detected. A dry-run mode creates the complete execution and event flow without sending messages, which is used to test configurations before a live campaign.
+
+\section{SMS Simulation Module}
+The SMS module delivers simulated text messages through the TextBee gateway. Each employee receives an invitation that leads to a secure session in which the simulated inbox can be viewed. The module records message views, training-link clicks, reports and replies. Delivery receipts and incoming messages reach the backend through webhooks, which are verified by signature before they are processed so that forged callbacks cannot alter the results.
+
+
+
+\section{Execution and Event Tracking Module}
+When an administrator launches an approved request, the execution endpoint creates an execution record and one result record per employee. Jobs are placed in a Redis queue and processed by RQ workers, so that delivery to many employees does not block the web service. The module stores the status of each employee result, refreshes the execution status as workers report back and retries eligible failed jobs. All behaviour is stored as events. Table~\ref{tab:events} lists the event types.
+
+\begin{table}[!htbp]
+\centering
+\caption{Behavioural event types recorded by the framework}\label{tab:events}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{3.4cm}|L|}
+\hline
+\textbf{Channel} & \textbf{Event} & \textbf{Description}\\ \hline
+Email, SMS & Delivered & The simulated message reached the employee\\ \hline
+Email, SMS & Opened or viewed & The message was opened, or the tracking image or inbox view was requested\\ \hline
+Email, SMS & Link clicked & The unique training link was followed\\ \hline
+Email, SMS & Reported & The employee reported the message as suspicious\\ \hline
+Email, SMS & Replied & The employee answered the message\\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Vulnerability Analytics Module}
+This module calculates the indicators of Section~3.8 from the stored events. For every employee it maintains a profile with the technique-specific indicators, the number of simulations behind them and the confidence label. For organisations it aggregates results by department, role, channel and technique, and it produces trend series over time. Only completed and delivered simulations count towards the indicators, so that delivery failures do not distort the evidence.
+
+\section{Adaptive Scenario Selection and Cold-Start Recommendations}
+The adaptive scenario selector uses stored technique-specific history to choose a subsequent non-baseline scenario. Separately, the cold-start recommender ranks six categories using a gradient-boosting classifier. This distinction is important: the classifier is not a measured predictor of real-world clicking or reporting, and the recorded evaluation tests only its agreement with synthetic labels.
+
+\section{Reporting and Dashboard Module}
+The dashboard, built with React, TypeScript, Vite and Tailwind CSS, presents campaign activity, employee outcomes, risk indicators, channel comparisons and historical trends for administrators and security teams. The dashboard includes campaign and analysis views. Reports can be generated for a campaign, a department or the organisation, and they carry confidence labels so that readers can judge the strength of the evidence. Table~\ref{tab:services} groups the service endpoints that support these views.
+
+\begin{table}[!htbp]
+\centering
+\caption{Groups of backend services}\label{tab:services}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|L|}
+\hline
+\textbf{Service group} & \textbf{Responsibility}\\ \hline
+Authentication & Login, session handling and role-based access for administrators and employees\\ \hline
+Requests & Creation, review, approval and authorisation of simulation requests\\ \hline
+Executions & Launch, status refresh, retry and result retrieval\\ \hline
+Employees & Import, listing and profile retrieval\\ \hline
+Tracking & Open, click and report endpoints used by simulated messages\\ \hline
+Webhooks & Verified callbacks from the SMS gateway for delivery and incoming messages\\ \hline
+Analytics and reports & Indicators, confidence levels, trends and exportable reports\\ \hline
+\end{tabularx}
+\end{table}
+
+\section{Deployment and Operational Considerations}
+The system is packaged with Docker. A Docker Compose definition starts four services: the backend API, the frontend, Redis and the worker. Separating the worker from the API allows workers to be scaled with the number of employees in a campaign. Configuration such as the SMTP settings, the SMS gateway credentials and the language-model key is supplied through environment variables and is never stored in the code. Database access uses SQLAlchemy, which keeps the data layer independent of the particular relational database in use.
+
+The completed benchmark in Chapter 5 measures local cold-start model and in-process API performance, not deployed service availability or campaign throughput. Access to results is limited to authorised roles, retained data is limited to what the analysis needs, and employee-level results are not presented as a basis for disciplinary action.
+
+%% ---------------- Chapter 5 ----------------
+\chapter{Recorded Results and Discussion}
+This chapter presents only measurements contained in the project evaluation record of 18 November 2026. The benchmark tests a cold-start training recommendation classifier against synthetic labels and records local model and in-process API timings. The results do not represent employee outcome measurements.
+
+\section{Cold-Start Recommendation Benchmark}
+\label{sec:coldbench}
+A reproducible local benchmark exercised the \texttt{HistGradientBoostingClassifier} used for cold-start training recommendations. The evaluation used 1,000 deterministic \emph{synthetic} profiles (seed \texttt{20261118}) and 100 repeated cached calls in a local Windows process. The targets were generated from the same family of synthetic rules used to form the training labels. Therefore, a high test score means the model reproduces those synthetic labels; it does \emph{not} mean that it accurately predicts human susceptibility or improves awareness training.
+
+\begin{table}[!htbp]
+\centering
+\caption{Cold-start recommendation quality on synthetic labels}\label{tab:synthetic-ml}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L>{\raggedleft\arraybackslash}p{2.8cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Result}\\ \midrule
+Top-1 accuracy & 92.10\%\\
+Macro precision & 92.61\%\\
+Macro recall & 83.51\%\\
+Macro F1 & 86.31\%\\
+Hit Rate@3 & 96.20\%\\
+Precision@3 & 32.07\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The top-three hit rate indicates how often the single synthetic target label appeared among three recommendations. Precision@3 is necessarily limited to 33.33\% when there is only one relevant label per profile; its 32.07\% result should not be interpreted as poor recommendation quality without that context.
+
+\begin{table}[!htbp]
+\centering
+\caption{Local benchmark performance (not production load testing)}\label{tab:synthetic-perf}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L>{\raggedleft\arraybackslash}p{3.3cm}@{}}
+\toprule
+\textbf{Measurement} & \textbf{Recorded value}\\ \midrule
+Cold model-artifact load & 253.68 ms\\
+Cached model inference, mean / p95 & 45.70 / 52.71 ms\\
+Batch inference for 1,000 profiles & 276.54 ms\\
+Batch throughput & 3,616.10 rows/s\\
+In-process API response, mean / p95 & 64.72 / 76.84 ms\\
+Sequential in-process API throughput & 15.45 requests/s\\
+Model calls and API calls succeeded & 100/100 each\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The API timing covers in-process validation, routing, serialisation and inference, not network transport or a deployed application server. The throughput figure for batches is a vectorised model rate, not HTTP throughput. Likewise, 100 successful calls are a smoke check, not proof of a production service-level objective. These local timings do not describe a networked deployment or concurrent load. The benchmark can be reproduced from \texttt{backend/Models/benchmark\_cold\_start.py}; the evaluation record identifies \texttt{backend/Models/artifacts/benchmark\_report.json} as the output artifact.
+
+
+\section{Published Research Context}
+PhishSim by Abdulfattah and colleagues reports a behaviourally adaptive training platform with a pilot of ten people and a longitudinal sample of five \cite{phishsim}. Its longitudinal Behavioural Risk Score change was not statistically significant ($t(4)=-0.59$, $p=.587$; Wilcoxon $p=1.00$; $d=-0.26$). A separate field study by Rozema and colleagues examined 12,511 participants and reported a 10.4\% overall click rate and a 9.6\% overall reporting rate; the training effects on clicking ($p=.450$) and reporting ($p=.417$) were not statistically significant \cite{rozema}. These are published outcomes from different studies, not Aegis benchmark outcomes. The Aegis benchmark measures synthetic-label fidelity, so direct claims of superior employee training effectiveness are not supported.
+
+\section{Interpretation of the Recorded Benchmark}
+The 92.10\% top-1 accuracy, 86.31\% macro F1 and 96.20\% Hit Rate@3 demonstrate that the fitted model closely reproduces the deterministic synthetic target categories used in this benchmark. They do not establish that its recommendations improve security decisions made by employees. The cached inference and in-process request timings describe the specific local test conditions; they should not be presented as production service measurements.
+
+%% ---------------- Chapter 6 ----------------
+\chapter{Summary and Conclusions}
+
+\section{Summary of the Implemented Work}
+Aegis brings together authorised email and SMS simulation execution, event collection, employee-level analytics, background job handling and history-based scenario selection. Email scenarios have a language-model generation path and SMS scenarios use templates. The project also implements a six-category cold-start recommendation classifier. The available evaluation record supplies a reproducible local benchmark using 1,000 synthetic profiles.
+
+\section{Conclusions from the Available Evidence}
+The recorded benchmark achieved 92.10\% top-1 accuracy, 86.31\% macro F1 and 96.20\% Hit Rate@3 on synthetic target labels. Cached model calls averaged 45.70 ms and in-process API responses averaged 64.72 ms under the benchmark conditions. These results support a narrow conclusion: the recommendation model reproduces the synthetic classification rules with high fidelity and runs with the reported local timings. They do not demonstrate real-world susceptibility prediction or improvements in employee behaviour.
+
+%% ---------------- References ----------------
+\clearpage
+\addcontentsline{toc}{chapter}{References}
+\renewcommand{\bibname}{References}
+\begin{thebibliography}{99}
+\singlespacing
+\setlength{\itemsep}{6pt}
+
+\bibitem{taib} Taib, R., K. Yu, S. Berkovsky, M. Wiggins, and P. Bayl-Smith, ``Social engineering and organisational dependencies in phishing attacks,'' in \textit{Human-Computer Interaction -- INTERACT 2019}, Lecture Notes in Computer Science, Vol.~11746, pp.~564--584, Paphos, Cyprus, Sep.\ 2019.
+
+\bibitem{williams} Williams, E. J., J. Hinds, and A. N. Joinson, ``Exploring susceptibility to phishing in the workplace,'' \textit{International Journal of Human-Computer Studies}, Vol.~120, pp.~1--13, Dec.\ 2018.
+
+\bibitem{schoni1} Sch\"oni, L., V. Carles, M. Strohmeier, P. Mayer, and V. Zimmermann, ``You know what? Evaluation of a personalised phishing training based on users' phishing knowledge and detection skills,'' in \textit{Proceedings of the European Symposium on Usable Security (EuroUSEC '24)}, Karlstad, Sweden, Sep.\ 30 -- Oct.\ 1, 2024.
+
+\bibitem{schoni2} Sch\"oni, L., N. Roch, H. Sievers, M. Strohmeier, P. Mayer, and V. Zimmermann, ``It's a match: Enhancing the fit between users and phishing training through personalisation,'' in \textit{Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems (CHI '25)}, Art.~592, Yokohama, Japan, Apr.\ 2025.
+
+\bibitem{hashmi} Hashmi, S. I., N. George, E. Saqib, F. Ali, N. Siddique, S. Kashif, S. Ali, N. Bajwa, and M. Javed, ``Training users to recognize persuasion techniques in vishing calls,'' in \textit{Extended Abstracts of the 2023 CHI Conference on Human Factors in Computing Systems (CHI EA '23)}, Hamburg, Germany, Apr.\ 2023.
+
+\bibitem{seda} Seda, P., J. Vykopal, V. \v{S}v\'abensk\'y, and P. \v{C}eleda, ``Reinforcing cybersecurity hands-on training with adaptive learning,'' in \textit{Proceedings of the 2021 IEEE Frontiers in Education Conference (FIE)}, Lincoln, NE, USA, Oct.\ 2021. doi: 10.1109/FIE49875.2021.9637252.
+
+\bibitem{adamu} Adamu, Y. A., S. A. Chaudhry, K. Zakaria, and H. Yahya, ``A data-driven adaptive cybersecurity training framework with behavioral validation,'' \textit{International Journal of Networked and Distributed Computing}, Vol.~14, No.~2, 2026. doi: 10.1007/s44227-026-00103-5.
+
+\bibitem{banyasz} B\'any\'asz, P., M. Dub, T. Sz\'adeczky, and K. B. B\'any\'asz-V\'aczi, ``Beyond technology: Uncovering social engineering vulnerabilities through integrated phishing simulation and physical security audit,'' in \textit{Proceedings of the Central and Eastern European eDem and eGov Days 2025 (CEEeGov 2025)}, ACM, pp.~198--204, 2025.
+
+\bibitem{blancaflor} Blancaflor, E., et al., ``Simulating phishing attacks via social media: Assessing student vulnerabilities to hidden malicious links using Zphisher,'' in \textit{Proceedings of the 2025 7th World Symposium on Software Engineering (WSSE '25)}, ACM, Oct.\ 2025. doi: 10.1145/3779657.3779685.
+
+\bibitem{higashino} Higashino, M., ``A design of an anti-phishing training system collaborated with multiple organizations,'' in \textit{Proceedings of the International Conference on Information Integration and Web-based Applications and Services (iiWAS)}, 2019.
+
+\bibitem{tinga} Tinga, A. S., R. F. Ramos, R. M. D. Angel, J. P. H. Magcuyao, and A. L. Calimbo, ``Design and evaluation of an AI-personalized gamified website for cybersecurity education in business management programs,'' in \textit{Proceedings of the 2026 9th International Conference on Computers in Management and Business}, pp.~167--172, 2026. doi: 10.1145/3802463.3802489.
+
+\bibitem{phishsim} Abdulfattah, A. A., B. M. Yakubu, and S. Adeyinka, ``Design and evaluation of a behaviorally adaptive, multi-channel phishing simulation and training platform,'' 2026. Available: \url{https://jssci.org/index.php/pub/article/view/351}.
+
+\bibitem{rozema} Rozema et al., ``Anti-Phishing Training (Still) Does Not Work: A Large-Scale Reproduction,'' 2025 preprint / 2026 reproduction, \url{https://arxiv.org/abs/2506.19899}.
+
+\end{thebibliography}
+
+%% ---------------- Appendices ----------------
+\appendix
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand{\thetable}{A.\arabic{table}}
+
+\chapter{Scenario Content Formats}
+Email scenarios contain a subject and message body. SMS scenarios use predefined message templates. Scenario records carry a technique label for downstream analytics.
+
+\chapter{Behavioural Event Record}
+Table~\ref{tab:eventfields} lists the fields of a behavioural event record. The fields are limited to what the analysis requires.
+
+\begin{table}[!htbp]
+\centering
+\caption{Fields of a behavioural event record}\label{tab:eventfields}
+\tablefont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|L|}
+\hline
+\textbf{Field} & \textbf{Description}\\ \hline
+Event identifier & Unique identifier of the event\\ \hline
+Execution and result reference & Links the event to the execution and to the employee's result record\\ \hline
+Channel & Email or SMS\\ \hline
+Event type & Delivered, opened or viewed, link clicked, reported or replied\\ \hline
+Technique & Technique label of the scenario that produced the event\\ \hline
+Timestamp & Time at which the event was recorded\\ \hline
+Outcome contribution & Outcome category and weight used for the indicators\\ \hline
+\end{tabularx}
+\end{table}
+
+\end{document}

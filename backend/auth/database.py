@@ -36,6 +36,9 @@ def init_db() -> None:
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE request_employees ADD COLUMN description TEXT"))
     execution_columns = {column["name"] for column in inspect(engine).get_columns("simulation_executions")}
+    if "channel" not in execution_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE simulation_executions ADD COLUMN channel VARCHAR(20) NOT NULL DEFAULT 'EMAIL'"))
     if "channel_selection_reason" not in execution_columns:
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE simulation_executions ADD COLUMN channel_selection_reason VARCHAR(500)"))
@@ -51,6 +54,24 @@ def init_db() -> None:
                 "ALTER TABLE employee_simulation_results "
                 "ADD COLUMN replied_at DATETIME"
             ))
+        connection.execute(text("""
+            UPDATE employee_simulation_results AS r
+            SET outcome = CASE
+                WHEN simulated_data_submitted = 1 THEN 'CRITICAL'
+                WHEN link_clicked = 1 OR email_replied = 1 THEN 'HIGH'
+                WHEN reported_phishing = 1 THEN 'POSITIVE'
+                WHEN email_opened = 1 OR EXISTS (
+                    SELECT 1 FROM simulated_sms AS s
+                    WHERE s.result_id = r.result_id AND s.viewed_at IS NOT NULL
+                ) THEN 'LOW'
+                WHEN email_delivered = 1 OR EXISTS (
+                    SELECT 1 FROM simulated_sms AS s
+                    WHERE s.result_id = r.result_id AND s.delivered_at IS NOT NULL
+                ) THEN 'BASELINE'
+                ELSE 'PENDING'
+            END
+            WHERE outcome IN ('PENDING', 'OPENED', 'CLICKED', 'SUBMITTED', 'REPORTED', 'REPLIED')
+        """))
 
 
 def get_db():

@@ -144,7 +144,7 @@ function ExecutionsWorkspace() {
     try {
       const status = await api.emailReplyStatus(result.result_id)
       setResults((current) => current?.map((item) => item.result_id === result.result_id
-        ? { ...item, email_replied: status.replied, replied_at: status.replied_at, outcome: status.replied ? 'REPLIED' : item.outcome }
+        ? { ...item, email_replied: status.replied, replied_at: status.replied_at, outcome: status.replied ? status.outcome : item.outcome }
         : item) || null)
     } catch (err) { setError(err instanceof Error ? err.message : 'Could not check the reply mailbox.') }
     finally { setCheckingReply(null) }

@@ -28,14 +28,42 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # SQLite databases
 *.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
 *.bak
 
 /backend/check.py
 /backend/temp.py
 .venv
+.venv*/
+venv/
 /Test
 outputs/
 /backend/Models/Qwen/models
+
+# Local simulation data and generated research results
+/training_simulation_sample.csv
+/backend/Models/Qwen/finetuning/research_evaluation.py
+/backend/Models/Qwen/reports/
+
+# Research paper sources and PDFs at the repository root
+/*.tex
+/*.pdf
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+*.toc

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from backend.auth.database import SessionLocal, get_db
 from backend.auth.router import require_admin
 from backend.Executions.event_service import record_behavior_event
+from backend.Executions.outcome_service import update_employee_outcome
 from backend.Executions.models import EmployeeSimulationResult, SimulationExecution
 from backend.Models.AI_model import AIModel
 from backend.Requests.models import RequestEmployee, SimulationRequest
@@ -214,11 +215,17 @@ async def receive_webhook(request: Request, background_tasks: BackgroundTasks, d
                     SimulatedSMS.result_id == message.result_id
                 )
             )
+            status_changed = simulated_sms is not None and simulated_sms.status != status.upper()
             if simulated_sms is not None:
                 simulated_sms.status = status.upper()
                 if status == "delivered":
-                    simulated_sms.delivered_at = datetime.now(timezone.utc)
-            record_behavior_event(db, message.result_id, f"TEXTBEE_SMS_{status.upper()}", {"sms_batch_id": batch_id, "sms_id": sms_id})
+                    if simulated_sms.delivered_at is None:
+                        simulated_sms.delivered_at = datetime.now(timezone.utc)
+                    result = db.get(EmployeeSimulationResult, message.result_id)
+                    if result is not None:
+                        update_employee_outcome(result, sms_delivered=True)
+            if status_changed:
+                record_behavior_event(db, message.result_id, f"TEXTBEE_SMS_{status.upper()}", {"sms_batch_id": batch_id, "sms_id": sms_id})
         db.commit()
         return {"ok": True}
     if event_name != "MESSAGE_RECEIVED":

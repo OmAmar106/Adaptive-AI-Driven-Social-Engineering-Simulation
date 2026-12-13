@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from backend.auth.database import SessionLocal
 from backend.Executions.models import (EmployeeSimulationResult, EmailTracking, SimulationExecution, SimulationEmailTemplate)
 from backend.Jobs.execution_status import refresh_execution_status
+from backend.Executions.outcome_service import update_employee_outcome
 from backend.Requests.models import RequestEmployee, SimulationRequest
 import html
 
@@ -72,14 +73,19 @@ def run_email_simulation(
             generated_technique = execution.generated_persuasion_technique
         if not subject or not original_body or not generated_technique:
             raise ValueError("Assigned email template is incomplete.")
+        if (
+            result.selected_persuasion_technique
+            and generated_technique != result.selected_persuasion_technique
+        ):
+            raise ValueError("Email technique differs from the assigned technique.")
         if original_body.count("[SIMULATION_LINK]") != 1:
             raise ValueError(
                 "Stored email must contain [SIMULATION_LINK] exactly once."
             )
 
-        if result.email_template_id and original_body.count("{{employee_name}}") != 1:
+        if original_body.count("{{employee_name}}") != 1:
             raise ValueError(
-                "Assessment email must contain {{employee_name}} exactly once."
+                "Stored email must contain {{employee_name}} exactly once."
             )
 
         original_body = original_body.replace(
@@ -127,7 +133,9 @@ def run_email_simulation(
             alt=""
             style="display:none;">
         """
-        result.persuasion_technique = generated_technique
+        result.persuasion_technique = (
+            result.selected_persuasion_technique or generated_technique
+        )
 
         db.commit()
 
@@ -157,8 +165,8 @@ def run_email_simulation(
                 result.error_message=email_result["message"]
                 message=email_result["message"]
 
-        if result.status == "COMPLETED":
-            result.outcome="PENDING"
+        if result.status == "COMPLETED" and result.email_delivered:
+            update_employee_outcome(result)
         result.completed_at=datetime.now(timezone.utc)
         result_status=result.status
         db.commit()

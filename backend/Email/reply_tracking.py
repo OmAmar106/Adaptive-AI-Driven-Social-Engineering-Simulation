@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.auth.router import get_current_user
 from backend.Executions.models import EmployeeSimulationResult, SimulationExecution
-from backend.Executions.event_service import record_behavior_event
+from backend.Executions.event_service import claim_behavior_once, record_behavior_event
 from backend.Executions.outcome_service import update_employee_outcome
 from backend.Requests.models import RequestEmployee, SimulationRequest
 
@@ -90,9 +90,7 @@ def get_email_reply_status(result_id: str, user=Depends(get_current_user), db: S
     replied = check_mailbox(
         f"<simulation.{result_id}@aegisphish.local>", employee.email
     )
-    if replied and not result.email_replied:
-        result.email_replied = True
-        result.replied_at = datetime.now(timezone.utc)
+    if replied and claim_behavior_once(db, result_id, "email_replied", "replied_at"):
         record_behavior_event(
             db,
             result_id,
@@ -105,5 +103,6 @@ def get_email_reply_status(result_id: str, user=Depends(get_current_user), db: S
         "result_id": result_id,
         "replied": bool(result.email_replied),
         "replied_at": result.replied_at,
+        "outcome": result.outcome,
         "source": "stored" if result.email_replied and not replied else "current_mailbox",
     }

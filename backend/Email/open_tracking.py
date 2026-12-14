@@ -8,7 +8,7 @@ from backend.Executions.models import (
     EmailTracking,
     EmployeeSimulationResult,
 )
-from backend.Executions.event_service import record_behavior_event
+from backend.Executions.event_service import claim_behavior_once, record_behavior_event
 
 router = APIRouter(tags=["Email Tracking"])
 PIXEL = base64.b64decode("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=")
@@ -20,7 +20,7 @@ def track_email_open(
 ):
     tracking = db.query(EmailTracking).filter(
         EmailTracking.token == token
-    ).first()
+    ).with_for_update().first()
 
     if tracking is None:
         raise HTTPException(
@@ -40,9 +40,7 @@ def track_email_open(
         )
 
     try:
-        if not result.email_opened:
-            result.email_opened = True
-            result.opened_at = datetime.now(timezone.utc)
+        if claim_behavior_once(db, result.result_id, "email_opened", "opened_at"):
             record_behavior_event(
                 db=db,
                 result_id=result.result_id,

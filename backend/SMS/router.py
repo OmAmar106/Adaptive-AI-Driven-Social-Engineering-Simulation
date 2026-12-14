@@ -8,7 +8,8 @@ from backend.Executions.models import (EmployeeSimulationResult,SimulationExecut
 from backend.Requests.models import (RequestEmployee,SimulationRequest,)
 from backend.SMS.models import (SimulatedSMS, SMSInvitation)
 from datetime import datetime,timezone
-from backend.Executions.event_service import record_behavior_event
+from backend.Executions.event_service import claim_behavior_once, record_behavior_event
+from backend.Executions.outcome_service import update_employee_outcome
 from backend.auth.router import require_admin
 from backend.SMS.token_service import create_invitation
 
@@ -189,15 +190,20 @@ def view_sms(
                 status_code=404,
                 detail="SMS message not found.",
             )
-        if sms.viewed_at is None:
-            now = datetime.now(timezone.utc)
-            sms.viewed_at = now
-            sms.status = "VIEWED"
+        claimed = db.query(SimulatedSMS).filter(
+            SimulatedSMS.sms_id == sms_id,
+            SimulatedSMS.viewed_at.is_(None),
+        ).update({"viewed_at": datetime.now(timezone.utc)}, synchronize_session="fetch")
+        if claimed:
+            if sms.status not in ("CLICKED", "REPORTED"):
+                sms.status = "VIEWED"
             record_behavior_event(
                 db=db,
                 result_id=sms.result_id,
                 event_type="SMS_VIEWED",
             )
+        result = db.get(EmployeeSimulationResult, sms.result_id)
+        update_employee_outcome(result, sms_viewed=True, sms_delivered=True)
         db.commit()
         return {
             "message": "SMS view recorded successfully.",
@@ -248,7 +254,8 @@ def click_sms(
                 status_code=400,
                 detail="No training link available for this SMS.",
             )
-        if sms.clicked_at is None:
+        result = db.get(EmployeeSimulationResult, sms.result_id)
+        if claim_behavior_once(db, sms.result_id, "link_clicked", "clicked_at"):
             sms.clicked_at = datetime.now(timezone.utc)
             sms.status = "CLICKED"
             record_behavior_event(
@@ -256,6 +263,7 @@ def click_sms(
                 result_id=sms.result_id,
                 event_type="SMS_CLICKED",
             )
+        update_employee_outcome(result, sms_delivered=True)
         db.commit()
         return {
             "message": "SMS click recorded successfully.",
@@ -297,7 +305,8 @@ def report_sms(
                 status_code=404,
                 detail="SMS message not found.",
             )
-        if sms.reported_at is None:
+        result = db.get(EmployeeSimulationResult, sms.result_id)
+        if claim_behavior_once(db, sms.result_id, "reported_phishing", "reported_at"):
             sms.reported_at = datetime.now(timezone.utc)
             sms.status = "REPORTED"
             record_behavior_event(
@@ -305,6 +314,7 @@ def report_sms(
                 result_id=sms.result_id,
                 event_type="SMS_REPORTED",
             )
+        update_employee_outcome(result, sms_delivered=True)
         db.commit()
         return {
             "message": "SMS report recorded successfully.",

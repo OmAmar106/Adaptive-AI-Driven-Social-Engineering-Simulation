@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.Executions.models import EmailTracking,EmployeeSimulationResult
-from backend.Executions.event_service import record_behavior_event
+from backend.Executions.event_service import claim_behavior_once, record_behavior_event
 from backend.Executions.outcome_service import update_employee_outcome
 from datetime import datetime,timezone
 
@@ -30,9 +30,7 @@ def track_email(token: str, db: Session = Depends(get_db)):
         )
     try:
         tracking.count += 1
-        if not result.link_clicked:
-            result.link_clicked = True
-            result.clicked_at = datetime.now(timezone.utc)
+        if claim_behavior_once(db, result.result_id, "link_clicked", "clicked_at"):
             record_behavior_event(
                 db=db,
                 result_id=result.result_id,

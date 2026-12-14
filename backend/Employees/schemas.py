@@ -103,6 +103,7 @@ class EmployeeVulnerabilityProfileResponse(BaseModel):
     insufficient_data: bool
     confidence: str
     vulnerabilities: EmployeeVulnerabilityScores
+    indicator_intervals: dict[str, dict[str, float | int] | None] = Field(default_factory=dict)
 
 
 SeniorityLevel = Literal["Individual Contributor", "Manager", "Executive"]

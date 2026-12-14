@@ -1,9 +1,9 @@
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.Executions.models import (EmailTracking, EmployeeSimulationResult, EmployeeBehaviorEvent)
-from backend.Executions.event_service import record_behavior_event
+from backend.Executions.event_service import claim_behavior_once, record_behavior_event
 from backend.Executions.outcome_service import update_employee_outcome
 
 router = APIRouter(prefix="/employee", tags=["Employee"])
@@ -34,9 +34,7 @@ def report_phishing(
             detail="Simulation result not found.",
         )
     try:
-        if not result.reported_phishing:
-            result.reported_phishing = True
-            result.reported_at = datetime.now(timezone.utc)
+        if claim_behavior_once(db, result.result_id, "reported_phishing", "reported_at"):
             record_behavior_event(
                 db=db,
                 result_id=result.result_id,
@@ -119,10 +117,13 @@ def record_training_view(
         )
 
 @router.post("/submit/{token}")
-def record_simulated_submission(
+async def record_simulated_submission(
     token: str,
+    request: Request,
     db: Session = Depends(get_db),
 ):
+    if await request.body():
+        raise HTTPException(400, "Do not submit values. This endpoint records an event only.")
     tracking = (
         db.query(EmailTracking)
         .filter(EmailTracking.token == token)
@@ -148,9 +149,7 @@ def record_simulated_submission(
         )
 
     try:
-        if not result.simulated_data_submitted:
-            result.simulated_data_submitted = True
-
+        if claim_behavior_once(db, result.result_id, "simulated_data_submitted", None):
             record_behavior_event(
                 db=db,
                 result_id=result.result_id,

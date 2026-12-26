@@ -44,6 +44,7 @@ class EmployeeSimulationHistoryItem(BaseModel):
     status: str
     outcome: str
     email_delivered: bool | None
+    email_image_loaded_at: datetime | None = None
     email_opened: bool
     email_replied: bool
     link_clicked: bool

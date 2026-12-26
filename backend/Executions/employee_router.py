@@ -1,10 +1,11 @@
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 from backend.auth.database import get_db
 from backend.Executions.models import (EmailTracking, EmployeeSimulationResult, EmployeeBehaviorEvent)
 from backend.Executions.event_service import claim_behavior_once, record_behavior_event
 from backend.Executions.outcome_service import update_employee_outcome
+from backend.Executions.training_page import get_exercise, training_page
 
 router = APIRouter(prefix="/employee", tags=["Employee"])
 
@@ -60,7 +61,13 @@ def report_phishing(
 def record_training_view(
     token: str,
     db: Session = Depends(get_db),
+    answer: int | None = Query(default=None, ge=0, le=1),
+    choice: int | None = Form(default=None, ge=0, le=1),
 ):
+    if choice is not None:
+        if answer is not None:
+            raise HTTPException(400, "Submit one response.")
+        answer = choice
     tracking = (
         db.query(EmailTracking)
         .filter(EmailTracking.token == token)
@@ -96,14 +103,21 @@ def record_training_view(
         )
 
         if existing_event is None:
-            record_behavior_event(
+            existing_event = record_behavior_event(
                 db=db,
                 result_id=result.result_id,
                 event_type="TRAINING_VIEWED",
             )
 
+        if answer is not None:
+            if existing_event.event_metadata is None:
+                existing_event.event_metadata = {"answer": answer}
+            response = training_page(get_exercise(result), token, answer=answer)
+
         db.commit()
 
+        if answer is not None:
+            return response
         return {
             "success": True,
             "message": "Training interaction recorded successfully.",

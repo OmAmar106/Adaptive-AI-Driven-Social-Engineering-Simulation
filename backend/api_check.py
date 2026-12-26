@@ -40,6 +40,7 @@ from backend.Executions.models import (
     SimulationExecution,
 )
 from backend.Requests.models import RequestEmployee, SimulationRequest
+from backend.Models.test_cold_start_service import VALID_PROFILE
 from backend.SMS.models import SimulatedSMS
 
 
@@ -237,18 +238,43 @@ def main() -> int:
 
         # Hidden and employee-facing email behavior routes.
         audit.check("Email click tracking", client.get(f"/track/{tracking_token}"), 200, ("GET", "/track/{token}"))
-        audit.check("Email open pixel", client.get(f"/open/{tracking_token}"), 200, ("GET", "/open/{token}"))
-        audit.check("Report phishing", client.post(f"/employee/report/{tracking_token}"), 200, ("POST", "/employee/report/{token}"))
-        audit.check("Training view", client.post(f"/employee/training/{tracking_token}"), 200, ("POST", "/employee/training/{token}"))
-        audit.check("Simulated submission", client.post(f"/employee/submit/{tracking_token}"), 200, ("POST", "/employee/submit/{token}"))
+        audit.check("Legacy email image", client.get(f"/open/{tracking_token}"), 200, ("GET", "/open/{token}"))
+        image_path = f"/open/{tracking_token}/image.png"
+        audit.check("Dry-run footer", client.get(image_path), 200, ("GET", "/open/{token}/image.png"))
+        confirmation_path = f"/open/{tracking_token}/confirm"
+        audit.check("Dry run cannot confirm an open", client.post(confirmation_path), 404, ("POST", "/open/{token}/confirm"))
         audit.check(
             "Email reply eligibility guard",
             client.get(f"/email-replies/{result_id}", headers=user_headers),
             409,
             ("GET", "/email-replies/{result_id}"),
         )
-
+        with TestingSession() as db:
+            db.get(SimulationExecution, execution_id).dry_run = False
+            db.get(EmployeeSimulationResult, result_id).email_delivered = True
+            db.commit()
+        audit.check("Confirmation page", client.get(confirmation_path), 200, ("GET", "/open/{token}/confirm"))
+        audit.check("Image prefetch", client.get(image_path, headers={"Sec-Purpose": "prefetch"}), 200)
+        with TestingSession() as db:
+            assert db.get(EmployeeSimulationResult, result_id).email_image_loaded_at is None
+        audit.check("Email footer image", client.get(image_path), 200)
+        audit.check("Repeat footer request", client.get(image_path), 200)
+        with TestingSession() as db:
+            assert db.get(EmployeeSimulationResult, result_id).email_image_loaded_at is not None
+            assert not db.get(EmployeeSimulationResult, result_id).email_opened
+        audit.check("Confirm email open", client.post(confirmation_path), 200, ("POST", "/open/{token}/confirm"))
+        with TestingSession() as db:
+            assert db.get(EmployeeSimulationResult, result_id).email_opened
+        audit.check("Report phishing", client.post(f"/employee/report/{tracking_token}"), 200, ("POST", "/employee/report/{token}"))
+        audit.check("Training view", client.post(f"/employee/training/{tracking_token}"), 200, ("POST", "/employee/training/{token}"))
+        audit.check("Simulated submission", client.post(f"/employee/submit/{tracking_token}"), 200, ("POST", "/employee/submit/{token}"))
         # Company employee reporting APIs.
+        audit.check(
+            "Training recommendation",
+            client.post("/employees/training-recommendation", headers=user_headers, json=VALID_PROFILE),
+            200,
+            ("POST", "/employees/training-recommendation"),
+        )
         audit.check("Company employees", client.get("/employees/", headers=user_headers), 200, ("GET", "/employees/"))
         audit.check("Company analytics", client.get("/employees/analytics", headers=user_headers), 200, ("GET", "/employees/analytics"))
         with TestingSession() as db:
@@ -281,7 +307,7 @@ def main() -> int:
             ))
             db.commit()
             failed_id = failed.execution_id
-        with patch("backend.Executions.router.email_queue.enqueue", return_value=SimpleNamespace(id="retry-job")):
+        with patch("backend.Executions.router.simulation_queue.enqueue", return_value=SimpleNamespace(id="retry-job")):
             audit.check(
                 "Retry failed execution",
                 client.post(f"/executions/{failed_id}/retry", headers=admin_headers),
@@ -381,7 +407,11 @@ def main() -> int:
             if method in {"get", "post", "put", "patch", "delete"}
         }
         # These tracking endpoints intentionally use include_in_schema=False.
-        declared.update({("GET", "/track/{token}"), ("GET", "/open/{token}")})
+        declared.update({
+            ("GET", "/track/{token}"), ("GET", "/open/{token}"),
+            ("GET", "/open/{token}/image.png"),
+            ("GET", "/open/{token}/confirm"), ("POST", "/open/{token}/confirm"),
+        })
         missing = sorted(declared - audit.covered)
         extra = sorted(audit.covered - declared)
         if missing:

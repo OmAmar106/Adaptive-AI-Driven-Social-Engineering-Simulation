@@ -103,7 +103,7 @@ def test_outcome_calculation():
 
 
 # --------------------------------------------------
-# TEST 2: PREPARE A CLEAN DRY-RUN RESULT
+# TEST 2: PREPARE A MOCK DELIVERED RESULT
 # --------------------------------------------------
 
 
@@ -141,7 +141,7 @@ def prepare_test_result():
         db.add(employee)
         db.flush()
 
-        # 3. Create completed dry-run execution
+        # 3. Create a completed execution for a mock delivery
         execution = SimulationExecution(
             request_id=request.request_id,
             status="COMPLETED",
@@ -152,7 +152,7 @@ def prepare_test_result():
             scenario="Tracking test scenario",
             persuasion_technique="urgency",
             audience="employees",
-            dry_run=True,
+            dry_run=False,
         )
 
         db.add(execution)
@@ -207,12 +207,18 @@ def test_email_behavior_flow(result_id, token):
 
     with TestClient(app) as client:
 
-        # Email open
+        # Image preloads and link previews must not record an open.
         response = client.get(f"/open/{token}")
+        assert response.status_code == 200
+        assert client.get(f"/open/{token}/confirm").status_code == 200
+        with SessionLocal() as db:
+            assert not db.get(EmployeeSimulationResult, result_id).email_opened
 
+        response = client.post(f"/open/{token}/confirm")
         assert response.status_code == 200, (
             f"Email open failed: {response.text}"
         )
+        assert client.post(f"/open/{token}/confirm").status_code == 200
 
         print("PASS: Email open recorded.")
 

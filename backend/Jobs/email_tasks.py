@@ -118,20 +118,18 @@ def run_email_simulation(
             db.flush()
 
         tracking_url=f"{base_url}/track/{tracking.token}"
-        open_tracking_url=f"{base_url}/open/{tracking.token}"
+        image_url = html.escape(f"{base_url}/open/{tracking.token}/image.png", quote=True)
         html_body = html.escape(original_body).replace("\n","<br>\n")
 
-        body = html_body.replace(
-            "[SIMULATION_LINK]",
-            tracking_url,
-        )
+        safe_url = html.escape(tracking_url, quote=True)
+        body = html_body.replace("[SIMULATION_LINK]", f'<a href="{safe_url}">{safe_url}</a>')
 
         body += f"""
-        <img src="{open_tracking_url}"
-            width="1"
-            height="1"
-            alt=""
-            style="display:none;">
+        <p style="font-size:12px;color:#50616a">
+            Security awareness exercise. Link visits and footer image loads are recorded.
+        </p>
+        <img src="{image_url}" width="300" height="46" alt="Security awareness exercise"
+             style="display:block;max-width:100%;height:auto;">
         """
         result.persuasion_technique = (
             result.selected_persuasion_technique or generated_technique

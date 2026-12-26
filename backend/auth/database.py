@@ -44,6 +44,10 @@ def init_db() -> None:
             connection.execute(text("ALTER TABLE simulation_executions ADD COLUMN channel_selection_reason VARCHAR(500)"))
     result_columns = {column["name"] for column in inspect(engine).get_columns("employee_simulation_results")}
     with engine.begin() as connection:
+        if "email_image_loaded_at" not in result_columns:
+            connection.execute(text(
+                "ALTER TABLE employee_simulation_results ADD COLUMN email_image_loaded_at DATETIME"
+            ))
         if "email_replied" not in result_columns:
             connection.execute(text(
                 "ALTER TABLE employee_simulation_results "

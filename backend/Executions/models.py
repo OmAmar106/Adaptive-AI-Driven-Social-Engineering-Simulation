@@ -188,6 +188,11 @@ class EmployeeSimulationResult(Base):
         nullable=True,
     )
 
+    email_image_loaded_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
     email_opened: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

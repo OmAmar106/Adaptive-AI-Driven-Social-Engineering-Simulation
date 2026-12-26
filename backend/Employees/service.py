@@ -207,6 +207,7 @@ def get_employee_report(
                 "status": result.status,
                 "outcome": result.outcome,
                 "email_delivered": result.email_delivered,
+                "email_image_loaded_at": result.email_image_loaded_at,
                 "email_opened": result.email_opened,
                 "email_replied": result.email_replied,
                 "link_clicked": result.link_clicked,
